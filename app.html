@@ -161,7 +161,72 @@ window.addEventListener('DOMContentLoaded',()=>{setTimeout(presentarStartupHelp,
 #presentar-home-proto .px-group[data-group=unplanned] .px-group-dot{background:#7652e6}
 #presentar-home-proto .px-group[data-group=unplanned] .px-count{background:#efe8ff;color:#5832b8}
 #presentar-home-proto .px-group[data-group=contacted] .px-group-toggle strong{color:#087344}
-</style><style>#presentar-home-proto .px-row-state[data-tone=sold]{background:#fff0cf;color:#875000;font-weight:800}</style></head><body>
+</style><style>#presentar-home-proto .px-row-state[data-tone=sold]{background:#fff0cf;color:#875000;font-weight:800}</style><style id="presentar-materiales">
+#presentar-home-proto .pc-content #mat-entry{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border:0;border-radius:13px;background:#ceff22;color:#15151d;padding:0 16px;margin:0 0 16px;font:var(--type-label-lg)!important;letter-spacing:0}
+#presentar-home-proto .pc-content #mat-entry svg{width:20px;height:20px;flex-shrink:0}
+#presentar-home-proto .pc-content #mat-entry:disabled{opacity:.45;cursor:not-allowed}
+#presentar-home-proto .mat-sheet{padding:20px;line-height:1.5;color:#716b83}
+#presentar-home-proto .mat-link-actions{display:flex;gap:10px;margin:0 0 20px}
+#presentar-home-proto .mat-link-actions button{display:flex;align-items:center;justify-content:center;gap:6px;background:white;border:1px solid #e6e0ef;border-radius:11px;padding:9px;font:inherit;font-size:11px;font-weight:700;color:#6940dd;flex:1}
+#presentar-home-proto .mat-link-actions svg{width:14px;height:14px}
+#presentar-home-proto .mat-field{display:block;font-size:13px;font-weight:800;color:#343044;margin:16px 0 5px}
+#presentar-home-proto .mat-field input,#presentar-home-proto .mat-field textarea{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:14px;font-weight:400;color:#15151d;border:1px solid #e4dfed;border-radius:12px;background:white;padding:12px;margin:7px 0}
+#presentar-home-proto .mat-field textarea{resize:vertical;line-height:1.5;min-height:140px}
+#presentar-home-proto .mat-hint{font-size:10px;color:#8a8299;margin:5px 0 14px}
+#presentar-home-proto .mat-primary{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px;border:0;border-radius:14px;background:#7549ff;color:white;font:inherit;font-size:14px;font-weight:800;margin-top:20px}
+#presentar-home-proto .mat-primary svg{width:20px;height:20px}
+#presentar-home-proto #mat-feedback{font-size:12px;color:#6940dd;font-weight:700;min-height:18px}
+#presentar-home-proto .mat-confirm{background:#f8f6fc;border:1px solid #e9e3f1;border-radius:17px;padding:15px;margin-top:22px}
+#presentar-home-proto .mat-confirm h3{font-size:14px;font-weight:800;color:#15151d;margin:0 0 8px}
+#presentar-home-proto .mat-confirm p{font-size:11px;color:#81768f}
+#presentar-home-proto .mat-confirm button{display:block;width:100%;padding:12px;border:1px solid #dfd4f3;border-radius:12px;background:white;color:#6940dd;font:inherit;font-size:12px;font-weight:800;margin-top:9px}
+#presentar-home-proto .mat-confirm button:disabled{opacity:.45;cursor:not-allowed}
+#presentar-home-proto .mat-back{display:block;border:0;background:transparent;color:#81768f;font:inherit;font-size:12px;font-weight:700;margin:20px auto 0;padding:8px}
+#presentar-home-proto .mat-empty{padding:20px 0;font-size:13px}
+#presentar-home-proto .mat-recipient{padding:15px;border-radius:15px;background:#f4f0fb;margin:20px 0 8px}#presentar-home-proto .mat-recipient small,#presentar-home-proto .mat-recipient strong,#presentar-home-proto .mat-recipient span{display:block}#presentar-home-proto .mat-recipient small{font-size:9px;font-weight:800;letter-spacing:1px;color:#88789d}#presentar-home-proto .mat-recipient strong{font-size:14px;color:#15151d;margin:5px 0}#presentar-home-proto .mat-recipient span{font-size:13px}#presentar-home-proto .mat-recipient button{background:transparent;border:0;padding:8px 0 0;font:inherit;font-size:11px;font-weight:800;color:#7549ff}#presentar-home-proto .mat-primary:disabled,#presentar-home-proto .mat-link-actions button:disabled{opacity:.4;cursor:not-allowed}
+#presentar-home-proto .mat-sheet{padding:24px 20px 20px;background:#fff}
+#presentar-home-proto .mat-recipient{background:white;border:1px solid #eae6f0;border-radius:17px;padding:17px}
+#presentar-home-proto .mat-recipient strong{font-size:16px}
+#presentar-home-proto .mat-field textarea{background:#faf9fc;border-color:#eae6f0;border-radius:16px;font-size:13px;padding:15px}
+#presentar-home-proto .mat-primary{background:#ceff22;color:#15151d;min-height:52px;border-radius:13px;box-shadow:0 5px 16px #ceff2228}
+#presentar-home-proto .mat-confirm{background:transparent;border:0;border-top:1px solid #eeeaf3;border-radius:0;padding:22px 0 0;margin-top:26px}
+#presentar-home-proto .mat-confirm button{border-radius:13px;min-height:48px}
+#presentar-home-proto #mat-followup{background:#f3eeff;border-color:#e7ddff}
+#presentar-home-proto .mat-files{border:0;min-width:0;margin:0 0 12px;padding:0}
+#presentar-home-proto .mat-files legend{float:left;width:100%;padding:0;margin:0 0 8px}
+#presentar-home-proto .mat-files legend>span{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;font-size:13px;font-weight:800;color:#1b1925}
+#presentar-home-proto .mat-count{padding:2px 8px;border-radius:20px;background:#f0eaff;color:#5935c5;font-size:10px;white-space:nowrap}
+#presentar-home-proto .mat-files .mat-item{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:46px;margin:0 0 6px;padding:7px 8px;border:1px solid #e5dff0;border-radius:11px;background:#fff;color:#15151d;text-align:left;font:inherit;cursor:pointer}
+#presentar-home-proto .mat-files .mat-item:last-child{margin-bottom:0}
+#presentar-home-proto .mat-files .mat-item[aria-pressed=true]{border-color:#633bf3;background:#f6f3ff}
+#presentar-home-proto .mat-files .mat-item:focus-visible{outline:2px solid #5935e8;outline-offset:2px}
+#presentar-home-proto .mat-file-icon,#presentar-home-proto .mat-item-check{display:grid;place-items:center;flex:none}
+#presentar-home-proto .mat-file-icon{width:28px;height:28px;border-radius:8px;background:#f1eff5;color:#5935e8}
+#presentar-home-proto .mat-file-icon svg{width:14px;height:14px}
+#presentar-home-proto .mat-item-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+#presentar-home-proto .mat-item strong,#presentar-home-proto .mat-item small{display:block;line-height:1.2}
+#presentar-home-proto .mat-item strong{font-size:12px;font-weight:700}
+#presentar-home-proto .mat-item small{font-size:10px;color:#6e6579;margin-top:2px}
+#presentar-home-proto .mat-item-check{width:15px;height:15px;box-sizing:border-box;border:1px solid #b7a9ce;border-radius:3px;color:white}
+#presentar-home-proto .mat-item-check svg{width:11px;height:11px;visibility:hidden}
+#presentar-home-proto .mat-item[aria-pressed=true] :is(.mat-file-icon,.mat-item-check){background:#5935e8;border-color:#5935e8;color:white}
+#presentar-home-proto .mat-item[aria-pressed=true] .mat-item-check svg{visibility:visible}
+#presentar-home-proto .mat-step{font-size:15px;font-weight:800;color:#1b1925}
+#presentar-home-proto .mat-link-actions button{min-height:44px;font-size:12px}
+#presentar-home-proto .mat-step{margin:26px 0 8px}
+#presentar-home-proto .mat-recipient{display:flex;align-items:center;gap:12px;margin:0;padding:15px}
+#presentar-home-proto .mat-recipient>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#presentar-home-proto .mat-recipient strong{margin:0;font-size:14px}
+#presentar-home-proto .mat-recipient button{padding:8px 0;flex-shrink:0}
+#presentar-home-proto .mat-recipient .mat-avatar{position:relative;display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:50%;background:#f0eaff;color:#5935e8;font-weight:800}
+#presentar-home-proto .mat-avatar b{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:21px;height:21px;background:#21cf63;color:#103a26;border:2px solid white;border-radius:50%}
+#presentar-home-proto .mat-avatar svg{width:11px;height:11px}
+#presentar-home-proto .mat-hint{font-size:12px;margin:10px 0 0}
+#presentar-home-proto .mat-field textarea{min-height:176px;margin:8px 0 0}
+#presentar-home-proto .mat-footer{position:sticky;bottom:0;z-index:3;background:white;border-top:1px solid #eae6f0;padding:16px 24px max(16px,env(safe-area-inset-bottom))}
+#presentar-home-proto .mat-footer .mat-primary{margin:0;background:#20cb61;color:#103a26;box-shadow:none}
+#presentar-home-proto .mat-confirm[hidden],#presentar-home-proto #mat-feedback:empty{display:none}
+</style></head><body>
 <div id="presentar-home-proto" class="viz-dotted-background pl-logged-out">
 <style>
 #presentar-home-proto{padding:24px 12px;display:flex;justify-content:center;font-family:Arial,sans-serif;color-scheme:light;--pa-ink:#15151d;--pa-muted:#686878;--pa-purple:#7652f5;--pa-lime:#ceff18;--pa-line:#e9e7f0;--pa-white:#fff;--pa-bg:#f8f8fc}
@@ -876,6 +941,90 @@ const authClient=window.supabase.createClient(SERVICE_URL,PUBLIC_KEY,{global:{fe
 let liveCard=null,liveAccount=null,liveProfile=null,contactsEnabled=false,editingFromScan=false,requestedContactOpened=false;
 const stateLabels={new:'Nuevo',nuevo:'Nuevo',contactado:'Contactado',vendido:'Vendido',interesado:'Oportunidad',oportunidad:'Oportunidad','no interesado':'No interesado',read:'Nuevo',replied:'Contactado'};
 const stateValues={'Nuevo':'new','Contactado':'contactado','Vendido':'vendido','Oportunidad':'oportunidad','No interesado':'no interesado'};
+function cardMaterials(){let links=liveCard?.links||[];if(typeof links==='string'){try{links=JSON.parse(links)}catch{return[]}}if(!Array.isArray(links))return[];return links.filter(l=>l&&l.active===true&&!l.social).flatMap(l=>{try{const u=new URL(l.url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.href.length>4096)return[];return[{label:String(l.label||'Material de servicios').slice(0,120),url:u.href,demo:l.demo===true}]}catch{return[]}}).slice(0,100)}
+function attachMaterials(i){const c=sampleContacts[i],button=document.createElement('button');button.type='button';button.id='mat-entry';button.className='mat-entry';button.innerHTML=icon('send')+'<span>Enviar material</span>';button.disabled=!outreachAvailable(c);button.title=c.doNotContact?'Pidió no recibir mensajes':c.archived?'Recuperá el contacto antes de enviar material':'';button.onclick=()=>materialScreen(c);body.querySelector('#pc-state').closest('.pc-block').before(button)}
+function materialScreen(c){
+ if(!outreachAllowed(c))return;
+ const materials=cardMaterials();let selected=new Set([0]),attempt=null,busy=false;
+ const items=materials.map((m,i)=>`<button type="button" class="mat-item" name="mat-file" value="${i}" aria-pressed="${selected.has(i)}">
+  <span class="mat-file-icon" aria-hidden="true">${icon('file-text')}</span>
+  <span class="mat-item-copy"><strong>${safe(m.label)}</strong><small>${m.demo?'Ejemplo de selección · sin archivo real':'Enlace de tu tarjeta'}</small></span>
+  <span class="mat-item-check" aria-hidden="true">${icon('check')}</span>
+ </button>`).join('');
+ const initials=c.name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();
+ contactScreen('Enviar material', `
+  <div class="mat-sheet">
+   ${materials.length?`
+    <fieldset class="mat-files">
+     <legend><span>1. Elegí los materiales <span id="mat-count" class="mat-count" aria-live="polite"></span></span></legend>
+     ${items}
+    </fieldset>
+    <div class="mat-link-actions">
+     <button type="button" id="mat-view">${icon('eye')} Vista previa</button>
+     <button type="button" id="mat-copy">${icon('copy')} Copiar enlace</button>
+    </div>
+    <h3 class="mat-step">2. Destinatario</h3>
+    <div class="mat-recipient">
+     <span class="mat-avatar" aria-hidden="true">${safe(initials)}<b>${icon('message-circle')}</b></span>
+     <div><strong>${safe(c.name)}</strong><span id="mat-phone">WhatsApp · ${safe(c.phone||'Sin teléfono registrado')}</span></div>
+     <button type="button" id="mat-edit-phone">${c.phone?'Cambiar':'Agregar número'}</button>
+    </div>
+    <p class="mat-hint">El número se toma de la ficha del contacto.</p>
+    <label class="mat-field mat-step" for="mat-message">3. Revisá el mensaje
+     <textarea id="mat-message" rows="6" maxlength="6000"></textarea>
+    </label>
+    <p class="mat-hint">Podés editarlo. Conservá los enlaces de los materiales elegidos.</p>
+    <p id="mat-feedback" role="status" aria-live="polite"></p>
+    <section class="mat-confirm" hidden>
+     <h3>¿Ya lo enviaste?</h3>
+     <button type="button" id="mat-record" disabled>Registrar envío</button>
+     <button type="button" id="mat-followup" disabled>Registrar y programar seguimiento</button>
+    </section>
+   `:'<div class="mat-empty"><h3>Todavía no hay material para compartir.</h3><p>Agregá enlaces activos en Servicios de tu tarjeta.</p><button type="button" id="mat-back" class="mat-back">Volver al contacto</button></div>'}
+  </div>
+  ${materials.length?`<div class="mat-footer"><button type="button" class="mat-primary" id="mat-whatsapp">${icon('message-circle')} Enviar por WhatsApp</button></div>`:''}
+ `);
+ const index=()=>sampleContacts.indexOf(c);body.querySelector('#mat-back')?.addEventListener('click',()=>{const i=index();if(i>=0)detail(i)});
+ if(!materials.length)return;
+ const message=body.querySelector('#mat-message'),feedback=body.querySelector('#mat-feedback'),record=body.querySelector('#mat-record'),followup=body.querySelector('#mat-followup');
+ const chosen=()=>[...selected].sort((a,b)=>a-b).map(i=>materials[i]);
+ const defaultMessage=()=>{const list=chosen();message.value=list.length?'Hola, '+(c.name.trim().split(/\s+/)[0]||'')+'. Te comparto '+(list.length===1?'este material':'estos materiales')+':\n\n'+list.map(m=>m.label+'\n'+m.url).join('\n\n'):''};
+ const sync=()=>{const list=chosen();body.querySelector('#mat-count').textContent=list.length+' seleccionado'+(list.length===1?'':'s');const validPhone=/^[1-9]\d{7,14}$/.test((c.phone||'').replace(/\D/g,''));body.querySelector('#mat-whatsapp').disabled=!list.length||!validPhone;body.querySelector('#mat-view').disabled=!list.length;body.querySelector('#mat-copy').disabled=!list.length;};
+ const invalidate=()=>{if(attempt)feedback.textContent='La selección o el mensaje cambió. Abrí WhatsApp con esta versión antes de registrarlo.';attempt=null;record.closest('section').hidden=true;record.disabled=true;followup.disabled=true;sync()};
+ body.querySelectorAll('[name=mat-file]').forEach(button=>button.onclick=()=>{
+  const index=Number(button.value);
+  if(selected.has(index))selected.delete(index);
+  else selected.add(index);
+  button.setAttribute('aria-pressed',String(selected.has(index)));
+  defaultMessage();
+  invalidate();
+ });
+ message.oninput=invalidate;defaultMessage();sync();
+ body.querySelector('#mat-edit-phone').onclick=()=>{const i=index();if(i>=0)editContact(i)};
+ body.querySelector('#mat-view').onclick=()=>{const m=chosen()[0];if(!m)return;if(m.demo){feedback.textContent='Este material es de ejemplo para probar la selección. No tiene un archivo real.';return}window.open(m.url,'_blank','noopener,noreferrer')};
+ body.querySelector('#mat-copy').onclick=async()=>{const url=chosen().map(m=>m.label+'\n'+m.url).join('\n\n');try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);else{const input=document.createElement('textarea');input.value=url;body.append(input);input.select();const copied=document.execCommand('copy');input.remove();if(!copied)throw Error('copy')}feedback.textContent='Enlaces seleccionados copiados.'}catch{feedback.textContent='No se pudo copiar. Podés seleccionar los enlaces dentro del mensaje.'}};
+ body.querySelector('#mat-whatsapp').onclick=()=>{
+  if(!outreachAllowed(c))return;
+  const digits=(c.phone||'').replace(/\D/g,''),text=message.value.trim(),list=chosen();
+  if(!/^[1-9]\d{7,14}$/.test(digits)){feedback.textContent='Revisá el número: incluí el código de país, sin el 0 inicial.';return}
+  if(!list.length||!text||text.length>6000||!list.every(m=>text.includes(m.url))){feedback.textContent='Revisá que el mensaje incluya todos los enlaces seleccionados y no supere 6000 caracteres.';message.focus();return}
+  attempt={phone:digits,message:text,materials:list.map(m=>({...m}))};
+  window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(text),'_blank','noopener');record.closest('section').hidden=false;record.disabled=false;followup.disabled=false;
+  feedback.textContent='Confirmá el envío en WhatsApp. Al volver, podés registrarlo acá.';
+ };
+ async function confirm(withFollowup){
+  if(!attempt||busy||!outreachAllowed(c))return;busy=true;record.disabled=true;followup.disabled=true;
+  const snapshot={...attempt};feedback.textContent='Registrando tu confirmación…';
+  try{
+   const note='Material compartido por WhatsApp · Confirmado manualmente\n'+snapshot.materials.map(m=>'Material: '+m.label+'\nEnlace: '+m.url).join('\n\n')+'\nDestinatario: +'+snapshot.phone;
+   const result=await apiCall('contact_note',{id:c.id,note});replaceLiveContact(c,result.contact);renderContacts();attempt=null;
+   const i=index();if(i<0)return;detail(i);
+   if(withFollowup){const plan=body.querySelector('#pn-plan');if(plan){plan.click();toast.textContent='Envío registrado. Elegí el próximo paso y guardá la acción.'}else toast.textContent='Envío registrado. Revisá las restricciones del contacto antes de programar otra acción.'}else toast.textContent='Envío registrado por vos. El estado del contacto se conserva.';
+  }catch(error){feedback.textContent=error.message||'No se pudo registrar. Volvé a intentar.';record.disabled=false;followup.disabled=false}finally{busy=false}
+ }
+ record.onclick=()=>confirm(false);followup.onclick=()=>confirm(true);
+}
+
 function actualCardURL(){if(!liveCard?.slug)throw Error('Tu tarjeta todavía está cargando.');return new URL('tarjeta.html?slug='+encodeURIComponent(liveCard.slug),location.href).href}
 async function apiCall(action,data={}){const {data:sessionData,error}=await authClient.auth.getSession();if(error||!sessionData.session)throw Error('Iniciá sesión para continuar.');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);let response;try{response=await fetch(SERVICE_URL+'/functions/v1/presentar-mobile-app',{method:'POST',headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+sessionData.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,slug:liveCard?.slug||new URLSearchParams(location.search).get('slug')||null,...data}),signal:controller.signal})}catch(error){throw Error(error.name==='AbortError'?'La conexión tardó demasiado. Volvé a intentar.':'No se pudo conectar. Revisá tu conexión.')}finally{clearTimeout(timer)}const result=await response.json();if(!response.ok){const error=Error(result.error||'No se pudo completar la operación.');error.status=response.status;throw error}return result}
 function normalizeLiveContact(c,agenda=null,settings=null){const events=Array.isArray(agenda?.history)?agenda.history:[],notes=(c.notas||'').split(/\n\n/).filter(Boolean).map(n=>'Nota: '+n);return {settings,archived:!!settings?.archived_at,doNotContact:!!settings?.do_not_contact,id:c.id,name:c.nombre||'Sin nombre',company:c.empresa||'',role:c.cargo||'',email:c.email||'',phone:c.celular||'',website:c.web||'',address:c.direccion||'',state:stateLabels[c.estado]||'Nuevo',notes:[...notes,...events.map(e=>'Acción '+e.kind+': '+(actionNames[e.action?.type]||'Acción')+' · '+new Date(e.at).toLocaleString('es-AR'))],nextAction:agenda?.next_action||null,agendaUpdated:agenda?.updated_at||null,updatedAt:c.updated_at||null,created:c.created_at?new Date(c.created_at.includes('Z')||/[+-]\d\d:\d\d$/.test(c.created_at)?c.created_at:c.created_at+'Z').toLocaleDateString('es-AR'):'',raw:c}}
@@ -995,7 +1144,7 @@ function detail(i){currentContactIndex=i;const c=sampleContacts[i],initials=c.na
 const row=(ic,label,value)=>'<div class="pc-data">'+icon(ic)+'<div><small>'+label+'</small><strong>'+safe(value||'Sin agregar')+'</strong></div></div>';
 contactScreen('Detalle del contacto',`<div class="pc-cover"><span>CONEXIONES QUE CRECEN</span><div class="pc-avatar" data-avatar-tone="${contactAvatarTone(c)}">${safe(initials)}</div></div><div class="pc-identity"><h2>${safe(c.name)}</h2><p>${safe(c.role||'Contacto profesional')}${c.company?' · '+safe(c.company):''}</p><span class="pc-badge">${safe(c.state)}</span><div class="pc-meta">${icon('calendar-days')} Agregado ${safe(c.created||'hoy')} · Carga manual</div></div><div class="pc-content"><div class="pc-shortcuts"><button id="pc-call">${icon('phone')}<span>Llamar</span></button><button id="pc-mail">${icon('mail')}<span>Email</span></button><button id="pc-edit">${icon('pencil')}<span>Editar</span></button></div><section class="pc-block"><h3>Información de contacto</h3>${row('phone','Teléfono',c.phone)}${row('mail','Email',c.email)}${row('globe','Sitio web',c.website)}${row('map-pin','Dirección',c.address)}</section>${nextActionPanel(c)}<section class="pc-block"><h3>Seguimiento</h3><label for="pc-state">Estado del contacto<select id="pc-state"><option>Nuevo</option><option>Contactado</option><option>Oportunidad</option><option>Vendido</option><option>No interesado</option></select></label></section>${contactLifecyclePanel(c)}<section class="pc-block"><h3>Notas</h3><p class="pc-hint">Guardá lo importante para tu próxima conversación.</p><button class="pc-secondary" id="pc-voice">${icon('mic')} Dictar nota</button><div id="pc-voice-panel" hidden><p id="pc-voice-status" role="status" aria-live="polite"></p><div class="pc-voice-controls"><button type="button" id="pc-voice-stop">Detener</button><button type="button" id="pc-voice-cancel">Cancelar dictado</button></div><p class="pc-hint">Revisá el texto antes de agregar la nota.</p></div><label for="pc-note" class="pc-sr">Nueva nota</label><textarea id="pc-note" placeholder="¿De qué hablaron? ¿Qué sigue?"></textarea><button class="pc-secondary" id="pc-add-note">${icon('plus')} Agregar nota</button><div>${c.notes.filter(n=>n.startsWith('Nota: ')).map(n=>'<p class="pc-note-item">'+safe(n.slice(6))+'</p>').join('')}</div></section><section class="pc-block"><h3>Historial</h3><div class="pc-timeline">${(c.notes.length?c.notes:['Contacto agregado · hoy']).slice().reverse().map(n=>'<p>'+safe(n)+'</p>').join('')}</div></section><p class="pc-demo"></p></div><div class="pc-bottom"><button id="pc-save-phone">${icon('contact-round')} Guardar en el teléfono</button></div>`);
 loadLiveHistory(c);attachVoice();
-attachNextAction(i);attachContactLifecycle(i);
+attachNextAction(i);attachContactLifecycle(i);attachMaterials(i);
 body.querySelector('#pc-state').value=c.state;
 body.querySelector('#pc-state').onchange=async e=>{const select=e.target;if(select.value==='No interesado'){select.value=c.state;rejectionScreen(i);return}select.disabled=true;try{const result=await apiCall('contact_state',{id:c.id,state:stateValues[select.value]});replaceLiveContact(c,result.contact);renderContacts();detail(i);toast.textContent='Estado actualizado.'}catch(error){select.value=c.state;toast.textContent=error.message}finally{select.disabled=false}};
 body.querySelector('#pc-add-note').onclick=()=>guardMutation(body.querySelector('#pc-add-note'),async()=>{const note=body.querySelector('#pc-note').value.trim();if(!note)throw Error('Escribí una nota.');const result=await apiCall('contact_note',{id:c.id,note});replaceLiveContact(c,result.contact);detail(i);toast.textContent='Nota guardada.'});
