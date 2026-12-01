@@ -310,7 +310,7 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 #pwa-install-help{border:0;border-radius:24px;padding:28px 24px;width:calc(100% - 32px);max-width:420px;max-height:85dvh;overflow:auto;margin:auto;color:#191923;background:#fff;box-shadow:0 20px 80px #0003;font:15px Inter,system-ui,sans-serif}
 #pwa-install-help::backdrop{background:#14122399}#pwa-install-help h2{font-size:24px;margin:14px 0 8px}#pwa-help-icon{object-fit:contain;border-radius:17px;border:1px solid #eee}#pwa-help-steps{padding-left:22px;line-height:1.6;margin:20px 0}#pwa-help-steps li{margin:10px 0}#pwa-help-note{font-size:12px;line-height:1.5;color:#727586}#pwa-install-help button{border:0;border-radius:12px;padding:13px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;min-height:44px}#pwa-install-help .pwa-help-close{position:absolute;right:10px;top:10px;background:#f1eef8;color:#333}#pwa-install-help .pwa-help-copy{width:100%;margin-top:18px;background:#f0ecff;color:#6742d1}#pwa-install-help .pwa-help-ok{width:100%;margin-top:20px;background:var(--accent,#7953f4);color:#fff}
 </style>
-<style>.psocials,.psocial,.psoc-row{flex-wrap:wrap}.psoc svg{width:22px;height:22px}</style></head>
+<style>.psocials,.psocial,.psoc-row{flex-wrap:wrap}.psoc svg{width:22px;height:22px}</style><style>button.day-cell{font:inherit;color:inherit;background:transparent;border:1px solid transparent}.day-cell.active{background:var(--black);color:#fff}.cal-nav button:disabled{opacity:.35;cursor:default}</style></head>
 <body>
 
 <div class="loader" id="loader">
@@ -550,16 +550,7 @@ function renderCard(d, links) {
     </div>` : '';
 
   // CALENDARIO
-  const days = generarDias(14);
-  const daysHtml = days.map((d, i) => `
-    <div class="day-cell ${i === 2 ? 'active' : ''}" onclick="selectDay(this, ${i})" style="animation-delay:${i*30}ms">
-      <span class="day-name">${d.name}</span>
-      <span class="day-num">${d.num}</span>
-    </div>`).join('');
   const slotsHtml = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'].map(time => `<button type="button" class="slot" onclick="selectSlot(this)">${time}</button>`).join('');
-  const monthName = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][new Date().getMonth()];
-  const yearNum = new Date().getFullYear();
-
   // CONTACTO ROWS
   const infoRows = [
     d.telefono ? `<div class="contact-row-mini"><div class="ci-mini">${I.phone}</div><div><div class="ci-lbl">WhatsApp</div><div class="ci-val"><a href="${waLink}">${d.telefono}</a></div></div></div>` : '',
@@ -687,18 +678,18 @@ function renderCard(d, links) {
       <div class="sec-header">
         <div>
           <div class="sec-eyebrow">AGENDÁ TU REUNIÓN</div>
-          <div class="sec-title">${monthName} ${yearNum}</div>
+          <div class="sec-title" id="booking-month" aria-live="polite"></div>
         </div>
         <div class="cal-nav">
-          <button class="btn-icon-sq">${I.left}</button>
-          <button class="btn-icon-sq">${I.right}</button>
+          <button type="button" id="booking-prev" class="btn-icon-sq" aria-label="Mes anterior" onclick="changeBookingMonth(-1)">${I.left}</button>
+          <button type="button" class="btn-icon-sq" aria-label="Mes siguiente" onclick="changeBookingMonth(1)">${I.right}</button>
         </div>
       </div>
-      <div class="days-row" id="days-row">${daysHtml}</div>
+      <div class="days-row" id="days-row"></div>
       <div class="slots-grid" id="slots">${slotsHtml}</div>
       <button class="btn-confirm" id="btn-reserve" onclick="confirmReserva()">
         ${I.check}
-        <span id="reserve-label">Elegí un horario</span>
+        <span id="reserve-label">Elegí un día</span>
       </button>
     </div>
 
@@ -777,7 +768,7 @@ function renderCard(d, links) {
     <div class="card-footer">PRESENTAR.AR</div>
   `;
   const target = document.getElementById('card');
-  if (!editorDraftMode) { target.innerHTML=cardMarkup; return; }
+  if (!editorDraftMode) { target.innerHTML=cardMarkup; changeBookingMonth(0, true); return; }
   // Render draft markup in an inert template and keep only visual content.
   const template=document.createElement('template');
   template.innerHTML=cardMarkup;
@@ -803,32 +794,50 @@ function renderCard(d, links) {
   }
   target.replaceChildren(template.content);
   target.inert=true;
+  changeBookingMonth(0, true);
 }
 
-function generarDias(cantidad) {
-  const result = [];
-  const dayNames = ['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
-  const today = new Date();
-  let added = 0, offset = 0;
-  while (added < cantidad) {
-    const d = new Date(today);
-    d.setDate(today.getDate() + offset);
-    if (d.getDay() !== 0 && d.getDay() !== 6) {
-      result.push({ name: dayNames[d.getDay()], num: d.getDate(), date: d.toISOString().split('T')[0] });
-      added++;
-    }
-    offset++;
-  }
-  return result;
-}
-
-let selectedDayEl = null, selectedSlotEl = null;
-function selectDay(el, idx) {
-  if (selectedDayEl) selectedDayEl.classList.remove('active');
-  el.classList.add('active');
-  selectedDayEl = el;
-  document.querySelectorAll('.slot.selected').forEach(s => s.classList.remove('selected'));
+let bookingMonth, selectedDayEl = null, selectedSlotEl = null;
+const bookingDateFormat = new Intl.DateTimeFormat("es-AR",{day:"numeric",month:"long",year:"numeric"});
+function changeBookingMonth(delta, reset = false) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const current = reset || !bookingMonth ? firstMonth : bookingMonth;
+  bookingMonth = new Date(Math.max(firstMonth.getTime(),
+    new Date(current.getFullYear(),current.getMonth()+delta,1).getTime()));
+  const heading = document.getElementById('booking-month');
+  heading.textContent = bookingMonth.toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+  heading.style.textTransform = 'capitalize';
+  document.getElementById('booking-prev').disabled = +bookingMonth === +firstMonth;
+  const row = document.getElementById('days-row');
+  row.replaceChildren();
+  selectedDayEl = null;
   selectedSlotEl = null;
+  document.querySelectorAll('.slot.selected').forEach(slot=>slot.classList.remove('selected'));
+  const weekdays = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
+  for(let day=new Date(bookingMonth);day.getMonth()===bookingMonth.getMonth();day.setDate(day.getDate()+1)){
+    if(day<today || [0,6].includes(day.getDay()))continue;
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='day-cell';
+    button.dataset.date=bookingDateFormat.format(day);
+    button.setAttribute('aria-label',button.dataset.date);
+    button.setAttribute('aria-pressed','false');
+    button.innerHTML=`<span class="day-name">${weekdays[day.getDay()]}</span><span class="day-num">${day.getDate()}</span>`;
+    button.addEventListener('click',()=>selectDay(button));
+    row.append(button);
+  }
+  if(!row.children.length)row.textContent='No quedan días hábiles este mes. Avanzá al mes siguiente.';
+  row.scrollLeft=0;
+  updateReserveLabel();
+}
+function selectDay(el) {
+  selectedDayEl?.classList.remove('active');
+  selectedDayEl?.setAttribute('aria-pressed','false');
+  el.classList.add('active');
+  el.setAttribute('aria-pressed','true');
+  selectedDayEl = el;
   updateReserveLabel();
 }
 function selectSlot(el) {
@@ -857,12 +866,12 @@ async function confirmReserva() {
   const hora = selectedSlotEl.textContent;
   const data = window._cardData;
   const waNum = (data?.telefono||'').replace(/\D/g,'');
-  const msg = `Hola ${data?.nombre||''}! Quisiera reservar una reunión el ${dayName} ${dayNum} a las ${hora}. ¿Lo confirmamos?`;
+  const msg = `Hola ${data?.nombre||''}! Quisiera reservar una reunión el ${selectedDayEl.dataset.date} a las ${hora}. ¿Lo confirmamos?`;
   if (waNum) {
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
     showToast('Te llevamos a WhatsApp para confirmar');
   } else {
-    showToast(`Reserva: ${dayName} ${dayNum} · ${hora}`);
+    showToast('Esta tarjeta necesita un WhatsApp para solicitar la reunión.');
   }
 }
 

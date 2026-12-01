@@ -140,8 +140,6 @@ body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-
 .loading-text{font-size:14px;color:var(--gray);font-weight:600}
 
 /* SAVE INDICATOR */
-.save-indicator{position:fixed;bottom:24px;right:24px;padding:10px 20px;border-radius:100px;background:var(--success);color:white;font-size:12px;font-weight:700;opacity:0;transition:all .3s;transform:translateY(10px);z-index:200}
-.save-indicator.show{opacity:1;transform:translateY(0)}
 
 /* TOAST */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a1a;color:#fff;font-size:13px;padding:12px 24px;border-radius:100px;border:1px solid var(--border);opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:999}
@@ -245,10 +243,7 @@ body{overflow:hidden}
   width:330px!important;border-radius:32px!important;max-height:calc(100vh - 170px)!important;
   box-shadow:0 24px 70px rgba(24,22,17,.18),0 0 0 7px #111!important
 }
-.preview-panel::after{
-  content:"Los cambios se reflejan al guardar";position:fixed;right:30px;bottom:18px;
-  font:700 8px "Space Mono",monospace;letter-spacing:.08em;color:#77746d
-}
+
 .toast{font-family:"DM Sans",sans-serif!important;border-radius:10px!important}
 .loading-overlay{background:rgba(243,241,235,.94)!important;color:#111!important}
 .spinner{border-color:#d6d3cc!important;border-top-color:#111!important}
@@ -838,15 +833,12 @@ body[data-pm-page=editor] #btn-save{grid-column:1/-1}
   <div class="preview-panel">
     <div class="preview-label">
       <span>Vista previa real</span>
-      <button onclick="reloadPreview()" style="background:transparent;border:1px solid var(--border);color:var(--white);padding:5px 12px;border-radius:50px;font-family:'Nunito',sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:5px">↻ Recargar</button>
     </div>
     <div style="width:340px;max-height:calc(100vh - 140px);background:#000;border-radius:36px;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.5);position:relative">
       <div style="position:absolute;top:18px;left:50%;transform:translateX(-50%);width:80px;height:20px;background:#000;border-radius:0 0 14px 14px;z-index:2"></div>
       <iframe title="Vista previa de tu tarjeta" id="preview-iframe" src="about:blank" style="width:100%;height:calc(100vh - 200px);min-height:600px;border:none;border-radius:28px;background:#fafaf9;display:block" loading="lazy"></iframe>
     </div>
-    <div style="margin-top:12px;text-align:center;font-size:11px;color:var(--gray);max-width:340px">
-      <span class="editor-desktop-label">Guardá los cambios y tocá <strong>Recargar</strong> para actualizar.</span><span class="editor-phone-label">Vista previa de tus cambios. Tocá <strong>Guardar cambios</strong> para publicarlos.</span>
-    </div>
+
   </div>
 </div>
 
@@ -862,7 +854,7 @@ body[data-pm-page=editor] #btn-save{grid-column:1/-1}
   <div class="qr-dialog-actions"><button type="button" class="secondary" onclick="closeQrPanel()">Cerrar</button><button type="button" class="primary" onclick="downloadQr()">Descargar PNG</button></div>
 </section>
 
-<div class="save-indicator" id="save-ind">✓ Guardado en Supabase</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -947,6 +939,7 @@ window.addEventListener('load', async () => {
   applyEditorPlanVisibility();
   renderLinks();
   renderSections();
+  savedEditorDraft = editorDraftSnapshot();
   const requestedTab = params.get('tab');
   if (['info','images','style','links','sections'].includes(requestedTab)) {
     switchTab(requestedTab);
@@ -1694,13 +1687,31 @@ function collectEditorCard(savedLinks) {
   };
 }
 
+let savedEditorDraft = null;
+function editorDraftSnapshot() {
+  return JSON.stringify([
+    collectEditorCard(links.filter(link => !link.social)),
+    EXTRA_SOCIALS.map(social => document.getElementById('f-social-' + social.key).value)
+  ]);
+}
+function hasUnsavedEditorChanges() {
+  return savedEditorDraft !== null && savedEditorDraft !== editorDraftSnapshot();
+}
+function warnBeforeEditorExit(event) {
+  if (!hasUnsavedEditorChanges()) return;
+  event.preventDefault();
+  event.returnValue = '';
+}
+window.addEventListener('beforeunload', warnBeforeEditorExit);
+
 async function saveAll() {
   let savedLinks;
   try { savedLinks = linksWithExtraSocials(); } catch (e) { showToast(e.message); return; }
   const btn = document.getElementById('btn-save');
   btn.disabled = true; btn.textContent = 'Guardando...';
-  showLoading('Guardando en Supabase...');
+  showLoading('Guardando cambios…');
 
+  const draftBeingSaved = editorDraftSnapshot();
   const data = collectEditorCard(savedLinks);
 
   try {
@@ -1732,12 +1743,10 @@ async function saveAll() {
     }
 
     hideLoading();
-    const ind = document.getElementById('save-ind');
-    ind.classList.add('show');
-    setTimeout(() => ind.classList.remove('show'), 2500);
+    savedEditorDraft = draftBeingSaved;
     links = savedLinks;
     renderLinks();
-    showToast('✓ Cambios guardados en Supabase');
+    showToast('✓ Cambios guardados');
     
     // Recargar el iframe con los cambios nuevos
     setTimeout(reloadPreview, 600);
@@ -1751,6 +1760,11 @@ async function saveAll() {
 
 // ── UTILS ──
 function goBack() {
+  if (hasUnsavedEditorChanges()) {
+    const leave = window.confirm('Tenés cambios sin guardar. Tocá Cancelar para volver y guardarlos, o Aceptar para salir.');
+    if (!leave) return;
+    window.removeEventListener('beforeunload', warnBeforeEditorExit);
+  }
   if (window._editorAdminMode) {
     if (history.length > 1) history.back();
     else window.location.href = 'index.html?desktop=1';
