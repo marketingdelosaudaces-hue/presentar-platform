@@ -310,7 +310,7 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 #pwa-install-help{border:0;border-radius:24px;padding:28px 24px;width:calc(100% - 32px);max-width:420px;max-height:85dvh;overflow:auto;margin:auto;color:#191923;background:#fff;box-shadow:0 20px 80px #0003;font:15px Inter,system-ui,sans-serif}
 #pwa-install-help::backdrop{background:#14122399}#pwa-install-help h2{font-size:24px;margin:14px 0 8px}#pwa-help-icon{object-fit:contain;border-radius:17px;border:1px solid #eee}#pwa-help-steps{padding-left:22px;line-height:1.6;margin:20px 0}#pwa-help-steps li{margin:10px 0}#pwa-help-note{font-size:12px;line-height:1.5;color:#727586}#pwa-install-help button{border:0;border-radius:12px;padding:13px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;min-height:44px}#pwa-install-help .pwa-help-close{position:absolute;right:10px;top:10px;background:#f1eef8;color:#333}#pwa-install-help .pwa-help-copy{width:100%;margin-top:18px;background:#f0ecff;color:#6742d1}#pwa-install-help .pwa-help-ok{width:100%;margin-top:20px;background:var(--accent,#7953f4);color:#fff}
 </style>
-<style>.psocials,.psocial,.psoc-row{flex-wrap:wrap}.psoc svg{width:22px;height:22px}</style></head>
+<style>.psocials,.psocial,.psoc-row{flex-wrap:wrap}.psoc svg{width:22px;height:22px}</style><style>button.day-cell{font:inherit;color:inherit;background:transparent;border:1px solid transparent}.day-cell.active{background:var(--black);color:#fff}.cal-nav button:disabled{opacity:.35;cursor:default}</style></head>
 <body>
 
 <div class="loader" id="loader">
@@ -333,6 +333,7 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 const SUPABASE_URL = 'https://eldiuxxqqxjpwjtrxqfg.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVsZGl1eHhxcXhqcHdqdHJ4cWZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1ODYwMjcsImV4cCI6MjA4OTE2MjAyN30.HX35eqm_x_Yz83gXEDZ9q8Bq9Qdwt1ZC2CgKh1NWLFA';
 const params = new URLSearchParams(window.location.search);
+const editorDraftMode = params.get('preview') === 'draft' && window.parent !== window;
 const slug = params.get('slug') || decodeURIComponent(location.pathname.match(/^\/tarjetas\/([^/]+)\/inicio\.html$/)?.[1]||'') || 'maf-argentina';
 
 const I = {
@@ -489,10 +490,9 @@ function renderCard(d, links) {
     <div class="section-card fade-section fade-4">
       <div class="sec-header">
         <div>
-          <div class="sec-eyebrow">SERVICIOS</div>
+          <div class="sec-eyebrow">Servicios / Productos</div>
           <div class="sec-title">Qué hacemos</div>
         </div>
-        ${canCaptureLeads ? `<a class="sec-action" onclick="document.getElementById('contact-form')?.scrollIntoView({behavior:'smooth'})">Consultar${I.arrowR}</a>` : ''}
       </div>
       <div class="services-list">
         ${activeLnks.map((l, i) => `
@@ -550,19 +550,7 @@ function renderCard(d, links) {
     </div>` : '';
 
   // CALENDARIO
-  const days = generarDias(14);
-  const daysHtml = days.map((d, i) => `
-    <div class="day-cell ${i === 2 ? 'active' : ''}" onclick="selectDay(this, ${i})" style="animation-delay:${i*30}ms">
-      <span class="day-name">${d.name}</span>
-      <span class="day-num">${d.num}</span>
-    </div>`).join('');
-  const slotsHtml = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'].map((s,i) => {
-    const taken = i === 1 || i === 6;
-    return `<div class="slot ${taken?'taken':''}" onclick="if(!this.classList.contains('taken')) selectSlot(this)">${s}</div>`;
-  }).join('');
-  const monthName = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][new Date().getMonth()];
-  const yearNum = new Date().getFullYear();
-
+  const slotsHtml = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'].map(time => `<button type="button" class="slot" onclick="selectSlot(this)">${time}</button>`).join('');
   // CONTACTO ROWS
   const infoRows = [
     d.telefono ? `<div class="contact-row-mini"><div class="ci-mini">${I.phone}</div><div><div class="ci-lbl">WhatsApp</div><div class="ci-val"><a href="${waLink}">${d.telefono}</a></div></div></div>` : '',
@@ -571,7 +559,7 @@ function renderCard(d, links) {
     d.horarios ? `<div class="contact-row-mini"><div class="ci-mini">${I.clock}</div><div><div class="ci-lbl">Horarios</div><div class="ci-val">${d.horarios}</div></div></div>` : '',
   ].filter(Boolean).join('');
 
-  document.getElementById('card').innerHTML = `
+  const cardMarkup = `
     <!-- PORTADA con PARALLAX -->
     <div class="cover" id="cover-wrap">
       ${coverHtml}
@@ -667,6 +655,18 @@ function renderCard(d, links) {
       </button>
     </div>
 
+    ${canCaptureLeads ? `<!-- FORMULARIO -->
+    <div class="form-box fade-section" id="contact-form">
+      <div class="sec-eyebrow">DEJANOS TU CONTACTO</div>
+      <div class="sec-title" style="margin-bottom:4px">¿Querés que te llamemos?</div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Completá tus datos y te contactamos a la brevedad.</p>
+      <input class="form-field" type="text" id="f-nombre" placeholder="Nombre">
+      <input class="form-field" type="text" id="f-empresa" placeholder="Empresa">
+      <input class="form-field" type="email" id="f-email" placeholder="Email">
+      <input class="form-field" type="tel" id="f-celular" placeholder="Celular">
+      <button class="form-submit" onclick="submitForm('${d.id}')">Enviar mensaje</button>
+    </div>` : ''}
+
     <!-- SERVICIOS GRID -->
     ${serviciosHtml}
 
@@ -678,18 +678,18 @@ function renderCard(d, links) {
       <div class="sec-header">
         <div>
           <div class="sec-eyebrow">AGENDÁ TU REUNIÓN</div>
-          <div class="sec-title">${monthName} ${yearNum}</div>
+          <div class="sec-title" id="booking-month" aria-live="polite"></div>
         </div>
         <div class="cal-nav">
-          <button class="btn-icon-sq">${I.left}</button>
-          <button class="btn-icon-sq">${I.right}</button>
+          <button type="button" id="booking-prev" class="btn-icon-sq" aria-label="Mes anterior" onclick="changeBookingMonth(-1)">${I.left}</button>
+          <button type="button" class="btn-icon-sq" aria-label="Mes siguiente" onclick="changeBookingMonth(1)">${I.right}</button>
         </div>
       </div>
-      <div class="days-row" id="days-row">${daysHtml}</div>
+      <div class="days-row" id="days-row"></div>
       <div class="slots-grid" id="slots">${slotsHtml}</div>
       <button class="btn-confirm" id="btn-reserve" onclick="confirmReserva()">
         ${I.check}
-        <span id="reserve-label">Elegí un horario</span>
+        <span id="reserve-label">Elegí un día</span>
       </button>
     </div>
 
@@ -737,18 +737,6 @@ function renderCard(d, links) {
       <p class="about-text-block">${d.about}</p>
     </div>` : ''}
 
-    ${canCaptureLeads ? `<!-- FORMULARIO -->
-    <div class="form-box fade-section fade-7" id="contact-form">
-      <div class="sec-eyebrow">DEJANOS TU CONTACTO</div>
-      <div class="sec-title" style="margin-bottom:4px">¿Querés que te llamemos?</div>
-      <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Completá tus datos y te contactamos a la brevedad.</p>
-      <input class="form-field" type="text" id="f-nombre" placeholder="Nombre">
-      <input class="form-field" type="text" id="f-empresa" placeholder="Empresa">
-      <input class="form-field" type="email" id="f-email" placeholder="Email">
-      <input class="form-field" type="tel" id="f-celular" placeholder="Celular">
-      <button class="form-submit" onclick="submitForm('${d.id}')">Enviar mensaje</button>
-    </div>` : ''}
-
     ${d.beneficio_codigo ? `
     <!-- BENEFICIO / FIDELIZACIÓN -->
     <div class="benefit-card fade-section fade-7">
@@ -779,32 +767,77 @@ function renderCard(d, links) {
 
     <div class="card-footer">PRESENTAR.AR</div>
   `;
-}
-
-function generarDias(cantidad) {
-  const result = [];
-  const dayNames = ['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
-  const today = new Date();
-  let added = 0, offset = 0;
-  while (added < cantidad) {
-    const d = new Date(today);
-    d.setDate(today.getDate() + offset);
-    if (d.getDay() !== 0 && d.getDay() !== 6) {
-      result.push({ name: dayNames[d.getDay()], num: d.getDate(), date: d.toISOString().split('T')[0] });
-      added++;
+  const target = document.getElementById('card');
+  if (!editorDraftMode) { target.innerHTML=cardMarkup; changeBookingMonth(0, true); return; }
+  // Render draft markup in an inert template and keep only visual content.
+  const template=document.createElement('template');
+  template.innerHTML=cardMarkup;
+  const allowedTags=new Set('div span section header footer h1 h2 h3 h4 p b strong small em i img a button label input textarea select option svg path circle rect line polyline polygon defs lineargradient stop br'.split(' '));
+  const allowedAttributes=new Set('id class alt title type placeholder viewbox d fill stroke stroke-width stroke-linecap stroke-linejoin cx cy r x y width height rx x1 x2 y1 y2 points offset stop-color preserveaspectratio aria-hidden'.split(' '));
+  for(const element of template.content.querySelectorAll('*')){
+    const tag=element.localName.toLowerCase();
+    if(!allowedTags.has(tag)){element.remove();continue;}
+    for(const attr of [...element.attributes]){
+      const name=attr.name.toLowerCase();
+      if(allowedAttributes.has(name))continue;
+      if(name==='src' && tag==='img' && /^(https?:\/\/|data:image\/(?:png|jpeg|webp|gif);base64,)/i.test(attr.value))continue;
+      if(name==='style'){
+        const clean=document.createElement('span').style;
+        for(const property of ['color','background','background-color','border-color','animation-delay','font-size','display']){
+          const value=element.style.getPropertyValue(property);
+          if(value && !/url\s*\(/i.test(value))clean.setProperty(property,value);
+        }
+        if(clean.cssText){element.setAttribute('style',clean.cssText);continue;}
+      }
+      element.removeAttribute(attr.name);
     }
-    offset++;
   }
-  return result;
+  target.replaceChildren(template.content);
+  target.inert=true;
+  changeBookingMonth(0, true);
 }
 
-let selectedDayEl = null, selectedSlotEl = null;
-function selectDay(el, idx) {
-  if (selectedDayEl) selectedDayEl.classList.remove('active');
-  el.classList.add('active');
-  selectedDayEl = el;
-  document.querySelectorAll('.slot.selected').forEach(s => s.classList.remove('selected'));
+let bookingMonth, selectedDayEl = null, selectedSlotEl = null;
+const bookingDateFormat = new Intl.DateTimeFormat("es-AR",{day:"numeric",month:"long",year:"numeric"});
+function changeBookingMonth(delta, reset = false) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const current = reset || !bookingMonth ? firstMonth : bookingMonth;
+  bookingMonth = new Date(Math.max(firstMonth.getTime(),
+    new Date(current.getFullYear(),current.getMonth()+delta,1).getTime()));
+  const heading = document.getElementById('booking-month');
+  heading.textContent = bookingMonth.toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+  heading.style.textTransform = 'capitalize';
+  document.getElementById('booking-prev').disabled = +bookingMonth === +firstMonth;
+  const row = document.getElementById('days-row');
+  row.replaceChildren();
+  selectedDayEl = null;
   selectedSlotEl = null;
+  document.querySelectorAll('.slot.selected').forEach(slot=>slot.classList.remove('selected'));
+  const weekdays = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
+  for(let day=new Date(bookingMonth);day.getMonth()===bookingMonth.getMonth();day.setDate(day.getDate()+1)){
+    if(day<today || [0,6].includes(day.getDay()))continue;
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='day-cell';
+    button.dataset.date=bookingDateFormat.format(day);
+    button.setAttribute('aria-label',button.dataset.date);
+    button.setAttribute('aria-pressed','false');
+    button.innerHTML=`<span class="day-name">${weekdays[day.getDay()]}</span><span class="day-num">${day.getDate()}</span>`;
+    button.addEventListener('click',()=>selectDay(button));
+    row.append(button);
+  }
+  if(!row.children.length)row.textContent='No quedan días hábiles este mes. Avanzá al mes siguiente.';
+  row.scrollLeft=0;
+  updateReserveLabel();
+}
+function selectDay(el) {
+  selectedDayEl?.classList.remove('active');
+  selectedDayEl?.setAttribute('aria-pressed','false');
+  el.classList.add('active');
+  el.setAttribute('aria-pressed','true');
+  selectedDayEl = el;
   updateReserveLabel();
 }
 function selectSlot(el) {
@@ -833,12 +866,12 @@ async function confirmReserva() {
   const hora = selectedSlotEl.textContent;
   const data = window._cardData;
   const waNum = (data?.telefono||'').replace(/\D/g,'');
-  const msg = `Hola ${data?.nombre||''}! Quisiera reservar una reunión el ${dayName} ${dayNum} a las ${hora}. ¿Lo confirmamos?`;
+  const msg = `Hola ${data?.nombre||''}! Quisiera reservar una reunión el ${selectedDayEl.dataset.date} a las ${hora}. ¿Lo confirmamos?`;
   if (waNum) {
     window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
     showToast('Te llevamos a WhatsApp para confirmar');
   } else {
-    showToast(`Reserva: ${dayName} ${dayNum} · ${hora}`);
+    showToast('Esta tarjeta necesita un WhatsApp para solicitar la reunión.');
   }
 }
 
@@ -1016,7 +1049,20 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2800);
 }
 
-loadCard();
+if(editorDraftMode){
+  addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==window.parent||
+       event.data?.type!=='presentar-editor-preview'||!event.data.draft)return;
+    try{
+      const draft=event.data.draft;
+      const links=JSON.parse(draft.links||'[]');
+      renderCard(draft,Array.isArray(links)?links:[]);
+      document.getElementById('loader').classList.add('hide');
+      document.getElementById('card').style.display='block';
+    }catch{renderNotFound();}
+  });
+  window.parent.postMessage({type:'presentar-editor-ready'},location.origin);
+}else loadCard();
 </script>
 </body>
 </html>
