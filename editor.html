@@ -583,7 +583,22 @@ body[data-pm-page=editor]{padding-bottom:env(safe-area-inset-bottom)!important}
 .editor-show-preview #preview-iframe{height:70dvh!important;min-height:360px!important}
 }
 </style>
-</head>
+<style>
+@media(max-width:820px){
+body[data-pm-page=editor] .edit-panel > .tabs.editor-sidebar-nav{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;grid-auto-columns:auto!important;
+ gap:8px!important;padding:12px 16px!important;overflow:visible!important;
+}
+body[data-pm-page=editor] .editor-sidebar-nav > :is(.tab,.sidebar-future){
+ display:flex!important;align-items:center;justify-content:flex-start;
+ min-width:0!important;width:100%!important;box-sizing:border-box;min-height:46px!important;
+ padding:9px!important;gap:7px!important;white-space:normal!important;
+}
+body[data-pm-page=editor] .nav-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body[data-pm-page=editor] #btn-save{grid-column:1/-1}
+}
+</style></head>
 <body data-pm-page="editor">
 <svg class="editor-svg-sprite" aria-hidden="true" focusable="false">
   <defs>
