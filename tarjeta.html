@@ -333,6 +333,7 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 const SUPABASE_URL = 'https://eldiuxxqqxjpwjtrxqfg.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVsZGl1eHhxcXhqcHdqdHJ4cWZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1ODYwMjcsImV4cCI6MjA4OTE2MjAyN30.HX35eqm_x_Yz83gXEDZ9q8Bq9Qdwt1ZC2CgKh1NWLFA';
 const params = new URLSearchParams(window.location.search);
+const editorDraftMode = params.get('preview') === 'draft' && window.parent !== window;
 const slug = params.get('slug') || decodeURIComponent(location.pathname.match(/^\/tarjetas\/([^/]+)\/inicio\.html$/)?.[1]||'') || 'maf-argentina';
 
 const I = {
@@ -489,10 +490,9 @@ function renderCard(d, links) {
     <div class="section-card fade-section fade-4">
       <div class="sec-header">
         <div>
-          <div class="sec-eyebrow">SERVICIOS</div>
+          <div class="sec-eyebrow">Servicios / Productos</div>
           <div class="sec-title">Qué hacemos</div>
         </div>
-        ${canCaptureLeads ? `<a class="sec-action" onclick="document.getElementById('contact-form')?.scrollIntoView({behavior:'smooth'})">Consultar${I.arrowR}</a>` : ''}
       </div>
       <div class="services-list">
         ${activeLnks.map((l, i) => `
@@ -556,10 +556,7 @@ function renderCard(d, links) {
       <span class="day-name">${d.name}</span>
       <span class="day-num">${d.num}</span>
     </div>`).join('');
-  const slotsHtml = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'].map((s,i) => {
-    const taken = i === 1 || i === 6;
-    return `<div class="slot ${taken?'taken':''}" onclick="if(!this.classList.contains('taken')) selectSlot(this)">${s}</div>`;
-  }).join('');
+  const slotsHtml = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'].map(time => `<button type="button" class="slot" onclick="selectSlot(this)">${time}</button>`).join('');
   const monthName = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][new Date().getMonth()];
   const yearNum = new Date().getFullYear();
 
@@ -571,7 +568,7 @@ function renderCard(d, links) {
     d.horarios ? `<div class="contact-row-mini"><div class="ci-mini">${I.clock}</div><div><div class="ci-lbl">Horarios</div><div class="ci-val">${d.horarios}</div></div></div>` : '',
   ].filter(Boolean).join('');
 
-  document.getElementById('card').innerHTML = `
+  const cardMarkup = `
     <!-- PORTADA con PARALLAX -->
     <div class="cover" id="cover-wrap">
       ${coverHtml}
@@ -667,6 +664,18 @@ function renderCard(d, links) {
       </button>
     </div>
 
+    ${canCaptureLeads ? `<!-- FORMULARIO -->
+    <div class="form-box fade-section" id="contact-form">
+      <div class="sec-eyebrow">DEJANOS TU CONTACTO</div>
+      <div class="sec-title" style="margin-bottom:4px">¿Querés que te llamemos?</div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Completá tus datos y te contactamos a la brevedad.</p>
+      <input class="form-field" type="text" id="f-nombre" placeholder="Nombre">
+      <input class="form-field" type="text" id="f-empresa" placeholder="Empresa">
+      <input class="form-field" type="email" id="f-email" placeholder="Email">
+      <input class="form-field" type="tel" id="f-celular" placeholder="Celular">
+      <button class="form-submit" onclick="submitForm('${d.id}')">Enviar mensaje</button>
+    </div>` : ''}
+
     <!-- SERVICIOS GRID -->
     ${serviciosHtml}
 
@@ -737,18 +746,6 @@ function renderCard(d, links) {
       <p class="about-text-block">${d.about}</p>
     </div>` : ''}
 
-    ${canCaptureLeads ? `<!-- FORMULARIO -->
-    <div class="form-box fade-section fade-7" id="contact-form">
-      <div class="sec-eyebrow">DEJANOS TU CONTACTO</div>
-      <div class="sec-title" style="margin-bottom:4px">¿Querés que te llamemos?</div>
-      <p style="font-size:12px;color:var(--text3);margin-bottom:14px">Completá tus datos y te contactamos a la brevedad.</p>
-      <input class="form-field" type="text" id="f-nombre" placeholder="Nombre">
-      <input class="form-field" type="text" id="f-empresa" placeholder="Empresa">
-      <input class="form-field" type="email" id="f-email" placeholder="Email">
-      <input class="form-field" type="tel" id="f-celular" placeholder="Celular">
-      <button class="form-submit" onclick="submitForm('${d.id}')">Enviar mensaje</button>
-    </div>` : ''}
-
     ${d.beneficio_codigo ? `
     <!-- BENEFICIO / FIDELIZACIÓN -->
     <div class="benefit-card fade-section fade-7">
@@ -779,6 +776,33 @@ function renderCard(d, links) {
 
     <div class="card-footer">PRESENTAR.AR</div>
   `;
+  const target = document.getElementById('card');
+  if (!editorDraftMode) { target.innerHTML=cardMarkup; return; }
+  // Render draft markup in an inert template and keep only visual content.
+  const template=document.createElement('template');
+  template.innerHTML=cardMarkup;
+  const allowedTags=new Set('div span section header footer h1 h2 h3 h4 p b strong small em i img a button label input textarea select option svg path circle rect line polyline polygon defs lineargradient stop br'.split(' '));
+  const allowedAttributes=new Set('id class alt title type placeholder viewbox d fill stroke stroke-width stroke-linecap stroke-linejoin cx cy r x y width height rx x1 x2 y1 y2 points offset stop-color preserveaspectratio aria-hidden'.split(' '));
+  for(const element of template.content.querySelectorAll('*')){
+    const tag=element.localName.toLowerCase();
+    if(!allowedTags.has(tag)){element.remove();continue;}
+    for(const attr of [...element.attributes]){
+      const name=attr.name.toLowerCase();
+      if(allowedAttributes.has(name))continue;
+      if(name==='src' && tag==='img' && /^(https?:\/\/|data:image\/(?:png|jpeg|webp|gif);base64,)/i.test(attr.value))continue;
+      if(name==='style'){
+        const clean=document.createElement('span').style;
+        for(const property of ['color','background','background-color','border-color','animation-delay','font-size','display']){
+          const value=element.style.getPropertyValue(property);
+          if(value && !/url\s*\(/i.test(value))clean.setProperty(property,value);
+        }
+        if(clean.cssText){element.setAttribute('style',clean.cssText);continue;}
+      }
+      element.removeAttribute(attr.name);
+    }
+  }
+  target.replaceChildren(template.content);
+  target.inert=true;
 }
 
 function generarDias(cantidad) {
@@ -1016,7 +1040,20 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2800);
 }
 
-loadCard();
+if(editorDraftMode){
+  addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==window.parent||
+       event.data?.type!=='presentar-editor-preview'||!event.data.draft)return;
+    try{
+      const draft=event.data.draft;
+      const links=JSON.parse(draft.links||'[]');
+      renderCard(draft,Array.isArray(links)?links:[]);
+      document.getElementById('loader').classList.add('hide');
+      document.getElementById('card').style.display='block';
+    }catch{renderNotFound();}
+  });
+  window.parent.postMessage({type:'presentar-editor-ready'},location.origin);
+}else loadCard();
 </script>
 </body>
 </html>
