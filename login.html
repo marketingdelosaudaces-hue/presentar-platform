@@ -64,7 +64,12 @@
     const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
     const loginForm=document.getElementById('loginForm'),loginBtn=document.getElementById('loginBtn'),loginMessage=document.getElementById('loginMessage');
     const setMessage=(el,text,type)=>{el.textContent=text;el.className=`message ${type} show`};
-    function sessionRoute(role){const normalized=String(role||'').toLowerCase();if(normalized==='empresa_colaborador')return 'colaborador.html';if(['empresa_admin','empresa_gerencia'].includes(normalized))return 'empresas.html';return 'index.html'}
+    function sessionRoute(role) {
+      const normalized = String(role || '').trim().toLowerCase();
+      if (['empresa_admin','empresa_gerencia'].includes(normalized)) return 'empresas.html';
+      if (['admin','superadmin'].includes(normalized)) return 'index.html?desktop=1';
+      return 'app.html?section=home';
+    }
     async function savePresentarSession(session){
       const email=session?.user?.email?.trim().toLowerCase();if(!email)return false;
       const headers={'apikey':SUPABASE_KEY,'Authorization':`Bearer ${session.access_token||SUPABASE_KEY}`};let profile=null,card=null;
