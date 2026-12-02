@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" id="pwa-apple-title" content="PresentAR">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
-(function(){const cardSlug=new URLSearchParams(location.search).get('slug')||decodeURIComponent(location.pathname.match(/^\/tarjetas\/([^/]+)\/inicio\.html$/)?.[1]||'')||'maf-argentina';const query=new URLSearchParams({slug:cardSlug,install:'2'});document.getElementById('pwa-manifest').href='/api/tarjeta-pwa?'+query+'&mode=manifest';document.getElementById('pwa-apple-icon').href='/api/tarjeta-pwa?'+query+'&mode=icon&size=180';document.getElementById('pwa-favicon').href='/api/tarjeta-pwa?'+query+'&mode=icon&size=192';})();
+(function(){if(location.pathname.startsWith('/t/'))return;const cardSlug=new URLSearchParams(location.search).get('slug')||decodeURIComponent(location.pathname.match(/^\/tarjetas\/([^/]+)\/inicio\.html$/)?.[1]||'')||'maf-argentina';const query=new URLSearchParams({slug:cardSlug,install:'2'});document.getElementById('pwa-manifest').href='/api/tarjeta-pwa?'+query+'&mode=manifest';document.getElementById('pwa-apple-icon').href='/api/tarjeta-pwa?'+query+'&mode=icon&size=180';document.getElementById('pwa-favicon').href='/api/tarjeta-pwa?'+query+'&mode=icon&size=192';})();
 </script>
 
 <meta name="theme-color" content="#e8192c">
@@ -333,6 +333,8 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 const SUPABASE_URL = 'https://eldiuxxqqxjpwjtrxqfg.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVsZGl1eHhxcXhqcHdqdHJ4cWZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1ODYwMjcsImV4cCI6MjA4OTE2MjAyN30.HX35eqm_x_Yz83gXEDZ9q8Bq9Qdwt1ZC2CgKh1NWLFA';
 const params = new URLSearchParams(window.location.search);
+const aliasRoute = location.pathname.startsWith('/t/');
+const publicAlias = location.pathname.match(/^\/t\/([a-z0-9-]{1,120})\/?$/)?.[1];
 const editorDraftMode = params.get('preview') === 'draft' && window.parent !== window;
 const slug = params.get('slug') || decodeURIComponent(location.pathname.match(/^\/tarjetas\/([^/]+)\/inicio\.html$/)?.[1]||'') || 'maf-argentina';
 
@@ -374,7 +376,10 @@ const I = {
 
 async function loadCard() {
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/tarjetas?slug=eq.${slug}&activa=eq.true&select=*`, {
+    if (aliasRoute && !publicAlias) throw new Error('Alias inválido');
+const query = new URLSearchParams({ activa: 'eq.true', select: '*', limit: '1' });
+query.set(aliasRoute ? 'alias_publico' : 'slug', 'eq.' + (aliasRoute ? publicAlias : slug));
+const res = await fetch(`${SUPABASE_URL}/rest/v1/tarjetas?${query}`, {
       headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
     });
     const cards = await res.json();
@@ -1024,8 +1029,16 @@ function saveVCard() {
 }
 
 function shareCard() {
-  if (navigator.share) navigator.share({title:window._cardData?.nombre,url:location.origin+'/tarjeta.html?'+new URLSearchParams({slug:window._cardData?.slug||slug})});
-  else { navigator.clipboard?.writeText(location.origin+'/tarjeta.html?'+new URLSearchParams({slug:window._cardData?.slug||slug})); showToast('Link copiado'); }
+  const card = window._cardData;
+  const path = card?.alias_publico
+    ? '/t/' + encodeURIComponent(card.alias_publico)
+    : '/tarjeta.html?' + new URLSearchParams({ slug: card?.slug || slug });
+  const url = new URL(path, location.origin).href;
+  if (navigator.share) navigator.share({ title: card?.nombre, url });
+  else {
+    navigator.clipboard?.writeText(url);
+    showToast('Link copiado');
+  }
 }
 
 function revealBenefit() {
