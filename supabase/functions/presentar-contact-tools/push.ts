@@ -13,15 +13,17 @@ export async function handlePushAction(b:any,actor:string,card:string,db:Db,fail
  const endpoint=typeof b.endpoint==='string'?b.endpoint:'';
  if(b.action==='push_status'){
   const config=await pushConfig(db);let row=null;
-  if(endpoint&&endpoint.length<=2048)row=(await db('presentar_push_subscriptions?usuario_id=eq.'+encodeURIComponent(actor)+'&tarjeta_id=eq.'+encodeURIComponent(card)+'&endpoint=eq.'+encodeURIComponent(endpoint)+'&select=enabled,lead_minutes&limit=1'))[0];
-  return {publicKey:config.public_key,enabled:row?.enabled||false,leadMinutes:row?.lead_minutes??15};
+  if(endpoint&&endpoint.length<=2048)row=(await db('presentar_push_subscriptions?usuario_id=eq.'+encodeURIComponent(actor)+'&tarjeta_id=eq.'+encodeURIComponent(card)+'&endpoint=eq.'+encodeURIComponent(endpoint)+'&select=enabled,lead_minutes,notify_new_contacts&limit=1'))[0];
+  return {publicKey:config.public_key,enabled:row?.enabled||false,leadMinutes:row?.lead_minutes??15,notifyNewContacts:row?.notify_new_contacts===true};
  }
  if(b.action==='push_subscribe'){
   if(b.origin!==PUSH_ORIGIN)fail('Activá los avisos desde app.presentarstudio.com.');
   if(!validPushSubscription(b.subscription))fail('No se pudo validar este dispositivo. Volvé a activar los avisos.');
   const lead=b.leadMinutes??15;if(![0,5,15,30,60,1440].includes(lead))fail('Elegí una anticipación válida.');
+  if(b.notifyNewContacts!==undefined&&typeof b.notifyNewContacts!=='boolean')fail('Revisá la preferencia de nuevos contactos.');
+  const contactPreference=b.notifyNewContacts===undefined?{}:{p_notify_new_contacts:b.notifyNewContacts};
   await pushConfig(db);
-  return await db('rpc/presentar_push_register','POST',{p_actor:actor,p_card:card,p_endpoint:b.subscription.endpoint,p_keys:{p256dh:b.subscription.keys.p256dh,auth:b.subscription.keys.auth},p_lead:lead});
+  return await db('rpc/presentar_push_register','POST',{p_actor:actor,p_card:card,p_endpoint:b.subscription.endpoint,p_keys:{p256dh:b.subscription.keys.p256dh,auth:b.subscription.keys.auth},p_lead:lead,...contactPreference});
  }
  if(!endpoint||endpoint.length>2048)fail('No encontramos este dispositivo.');
  const filter='usuario_id=eq.'+encodeURIComponent(actor)+'&tarjeta_id=eq.'+encodeURIComponent(card)+'&endpoint=eq.'+encodeURIComponent(endpoint);

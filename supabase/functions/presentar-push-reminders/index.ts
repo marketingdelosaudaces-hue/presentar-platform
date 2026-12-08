@@ -16,7 +16,9 @@ Deno.serve(async req=>{
    if(!valid||!validPushSubscription(job.subscription)){await db('presentar_push_deliveries?'+jobFilter,'PATCH',{state:'cancelled',lease_until:null,lease_token:null});counts.cancelled++;return}
    let code=0;
    try{
-    const ttl=Math.max(0,Math.min(86400,Math.floor((Date.parse(job.at)+300000-Date.now())/1000)));
+    const isNewContact=job.type==='card_contact';
+    const expiresAt=Date.parse(job.at)+(isNewContact?900000:300000);
+    const ttl=Math.max(0,Math.min(86400,Math.floor((expiresAt-Date.now())/1000)));
     const result=await webPush.sendNotification(job.subscription,JSON.stringify(reminderPayload(job)),{TTL:ttl,urgency:'normal',timeout:8000,vapidDetails:{subject:PUSH_ORIGIN,publicKey:config.public_key,privateKey:config.private_key}});
     code=result.statusCode;await db('presentar_push_deliveries?'+jobFilter,'PATCH',{state:'sent',sent_at:new Date().toISOString(),last_status:code,lease_until:null,lease_token:null});counts.accepted++;
    }catch(error:any){
