@@ -1,4 +1,3 @@
-import { extractContactSuggestions, type ContactField } from './enrich.ts';
 import { handlePushAction } from './push.ts';
 
 const base = Deno.env.get('SUPABASE_URL')!;
@@ -36,8 +35,6 @@ async function db(path: string, method = 'GET', body?: unknown, prefer = 'return
 }
 
 const pushActions = ['push_status', 'push_subscribe', 'push_disable', 'push_test'];
-const columns = { company: 'empresa', role: 'cargo', website: 'web' } as const;
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async req => {
   const reply = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers });
@@ -53,7 +50,7 @@ Deno.serve(async req => {
     if (raw.length > 15000) fail('La solicitud es demasiado grande.', 413);
     const input = JSON.parse(raw);
     if (!input || typeof input !== 'object') fail('Revisá los datos ingresados.');
-    if (!pushActions.includes(input.action) && input.action !== 'contact_enrich') fail('Opción no disponible.');
+    if (!pushActions.includes(input.action)) fail('Opción no disponible.');
 
     const [account] = await db('usuarios?id=eq.' + enc(user.id) + '&activo=eq.true&select=id&limit=1');
     if (!account) fail('Tu cuenta no está activa.', 403);
@@ -69,30 +66,7 @@ Deno.serve(async req => {
     if (!['pro', 'business', 'corporate'].includes(String(card.plan).toLowerCase())) {
       fail('Esta función está disponible desde el plan Pro.', 403);
     }
-    if (pushActions.includes(input.action)) return reply(await handlePushAction(input, user.id, card.id, db, fail));
-
-    if (typeof input.id !== 'string' || !uuid.test(input.id)) fail('Falta el contacto.');
-    const filter = 'contacto_id=eq.' + enc(input.id) + '&tarjeta_id=eq.' + enc(card.id);
-    const [[contact], [settings]] = await Promise.all([
-      db('contactos?id=eq.' + enc(input.id) + '&tarjeta_id=eq.' + enc(card.id) + '&select=id,empresa,cargo,web,updated_at&limit=1'),
-      db('presentar_app_contact_settings?' + filter + '&select=archived_at,do_not_contact&limit=1'),
-    ]);
-    if (!contact) fail('Este contacto no pertenece a tu tarjeta.', 404);
-    if (settings?.archived_at || settings?.do_not_contact) fail('El enriquecimiento no está disponible para este contacto.', 403);
-    const fields = (Object.keys(columns) as ContactField[]).filter(field => !String(contact[columns[field]] ?? '').trim());
-    if (!fields.length) return reply({ suggestions: [], updatedAt: contact.updated_at });
-    if (typeof input.source !== 'string' || !input.source.trim() || input.source.length > 2500) {
-      fail('Agregá hasta 2.500 caracteres de referencia.');
-    }
-    const accountId = Deno.env.get('CLOUDFLARE_ACCOUNT_ID');
-    const token = Deno.env.get('CLOUDFLARE_AI_TOKEN');
-    if (!accountId || !token) fail('El asistente de IA todavía no está activado.', 503);
-    const allowed = await db('rpc/presentar_claim_enrichment', 'POST', { p_actor: user.id });
-    if (!allowed) fail('Se alcanzó el límite diario de sugerencias. Volvé a intentar mañana.', 429);
-
-    const suggestions = await extractContactSuggestions(input.source.trim(), fields, accountId, token)
-      .catch(() => fail('No pudimos generar sugerencias ahora. Volvé a intentar.', 502));
-    return reply({ suggestions, updatedAt: contact.updated_at });
+    return reply(await handlePushAction(input, user.id, card.id, db, fail));
   } catch (error) {
     if (error instanceof ApiError) return reply({ error: error.message }, error.status);
     if (error instanceof SyntaxError) return reply({ error: 'La solicitud es inválida.' }, 400);
