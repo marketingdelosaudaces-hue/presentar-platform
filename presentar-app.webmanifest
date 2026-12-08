@@ -1,0 +1,16 @@
+{
+ "id":"/app.html",
+ "name":"PresentAR",
+ "short_name":"PresentAR",
+ "description":"Tu perfil, tus contactos y tu próximo paso.",
+ "lang":"es-AR",
+ "start_url":"/app.html",
+ "scope":"/",
+ "display":"standalone",
+ "background_color":"#f7f6fb",
+ "theme_color":"#7549ff",
+ "icons":[
+  {"src":"/assets/presentar-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"/assets/presentar-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+ ]
+}
