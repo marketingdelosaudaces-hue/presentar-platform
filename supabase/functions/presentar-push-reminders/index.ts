@@ -4,6 +4,17 @@ const base=Deno.env.get('SUPABASE_URL')!,secret=Deno.env.get('SUPABASE_SERVICE_R
 async function db(path:string,method='GET',body?:unknown){const r=await fetch(base+'/rest/v1/'+path,{method,headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json',Prefer:'return=representation'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw Error('Database request failed');return await r.json().catch(()=>null)}
 const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 function equal(a:string,b:string){if(!a||a.length!==b.length)return false;let difference=0;for(let i=0;i<a.length;i++)difference|=a.charCodeAt(i)^b.charCodeAt(i);return difference===0}
+async function nameForCallReminder(job:any){
+ if(job.type!=='call'||job.subscription.keys.showContactNameOnCalls!==true)return '';
+ try{
+  const [device]=await db('presentar_push_subscriptions?id=eq.'+encodeURIComponent(job.subscriptionId)+
+   '&endpoint=eq.'+encodeURIComponent(job.subscription.endpoint)+'&enabled=eq.true&select=tarjeta_id,keys&limit=1');
+  if(!device||device.keys?.showContactNameOnCalls!==true)return '';
+  const [contact]=await db('contactos?id=eq.'+encodeURIComponent(job.contactId)+
+   '&tarjeta_id=eq.'+encodeURIComponent(device.tarjeta_id)+'&select=nombre&limit=1');
+  return typeof contact?.nombre==='string'?contact.nombre:'';
+ }catch{return ''}
+}
 Deno.serve(async req=>{
  if(req.method!=='POST')return reply({error:'Method not allowed'},405);
  const credential=req.headers.get('x-presentar-cron')||'';if(!/^[A-Za-z0-9_-]{43}$/.test(credential))return reply({error:'Unauthorized'},401);
@@ -16,8 +27,10 @@ Deno.serve(async req=>{
    if(!valid||!validPushSubscription(job.subscription)){await db('presentar_push_deliveries?'+jobFilter,'PATCH',{state:'cancelled',lease_until:null,lease_token:null});counts.cancelled++;return}
    let code=0;
    try{
-    const ttl=Math.max(0,Math.min(86400,Math.floor((Date.parse(job.at)+300000-Date.now())/1000)));
-    const result=await webPush.sendNotification(job.subscription,JSON.stringify(reminderPayload(job)),{TTL:ttl,urgency:'normal',timeout:8000,vapidDetails:{subject:PUSH_ORIGIN,publicKey:config.public_key,privateKey:config.private_key}});
+    const contactName=await nameForCallReminder(job);
+    const now=Date.now();
+    const ttl=Math.max(0,Math.min(86400,Math.floor((Date.parse(job.at)+300000-now)/1000)));
+    const result=await webPush.sendNotification(job.subscription,JSON.stringify(reminderPayload(job,now,contactName)),{TTL:ttl,urgency:'normal',timeout:8000,vapidDetails:{subject:PUSH_ORIGIN,publicKey:config.public_key,privateKey:config.private_key}});
     code=result.statusCode;await db('presentar_push_deliveries?'+jobFilter,'PATCH',{state:'sent',sent_at:new Date().toISOString(),last_status:code,lease_until:null,lease_token:null});counts.accepted++;
    }catch(error:any){
     code=Number(error?.statusCode)||0;const gone=[404,410].includes(code),permanent=gone||[400,401,403,413].includes(code);
