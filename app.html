@@ -1207,7 +1207,10 @@ async function loadLiveHistory(c){const target=body.querySelector('.pc-timeline'
 
 const action=(text,id,primary=false)=>`<button class="pa-action ${primary?'pa-primary':''}" id="${id}">${text}</button>`;
 function open(mode,restore=false){if(!['profile','links'].includes(mode))rememberMobileOverlay(mode);overlay.classList.remove('pa-contact-mode','pa-share-mode','pa-calendar-mode');previous=document.activeElement;toast.textContent='';overlay.hidden=false;
-if(mode==='share'){const url=new URL('/compartir/'+encodeURIComponent(liveCard.slug),location.origin).href;
+if(mode==='share'){
+const url=liveCard.alias_publico
+ ? publicCardURL()
+ : new URL('/compartir/'+encodeURIComponent(liveCard.slug),location.origin).href;
 overlay.classList.add('pa-share-mode');title.textContent='Compartí tu tarjeta';
 const row=(id,ic,label,sub)=>`<button class="psh-row" id="${id}"><span class="psh-icon"><i data-lucide="${ic}" aria-hidden="true"></i></span><span><strong>${label}</strong>${sub?'<small>'+sub+'</small>':''}</span><i data-lucide="chevron-right" aria-hidden="true"></i></button>`;
 body.innerHTML='<div class="psh-intro"><span class="psh-tag">TU PRÓXIMA CONEXIÓN</span><p>Elegí cómo querés presentarte.</p></div><div class="psh-group">'+row('pa-copy','copy','Copiar enlace','Pegalo donde quieras')+'</div><div class="psh-group">'+row('pa-whatsapp','message-circle','Enviar por WhatsApp','')+row('pa-linkedin','linkedin','Enviar por LinkedIn','')+row('pa-native','ellipsis','Compartir de otra forma','')+'</div><div class="psh-group">'+row('pa-facebook','facebook','Publicar en Facebook','')+'</div><div class="psh-group">'+row('pa-send-qr','qr-code','Enviar código QR','')+'</div><div class="psh-group">'+row('pa-wallet','wallet','Agregar a Wallet','')+'</div><p class="psh-demo">Compartí tu tarjeta por el canal que prefieras.</p>';
