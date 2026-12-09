@@ -555,6 +555,8 @@ td{
     background:#FFF0DE;
 }
 
+.status.closed{background:#f0eef2;color:#554d60}
+
 .status.win{
     background:#EAF8E6;
 }
@@ -1163,6 +1165,7 @@ td{
     </div>
 
 </div>
+<p id="companyLoadStatus" role="status">Cargando datos de la empresa…</p>
 <div class="kpis">
 
     <div class="kpi">
@@ -1171,13 +1174,7 @@ td{
             Interacciones
         </div>
 
-        <strong class="kpi-value">
-            1.284
-        </strong>
-
-        <span class="kpi-change">
-            ↑ 18%
-        </span>
+        <strong class="kpi-value">—</strong>
 
     </div>
 
@@ -1187,13 +1184,7 @@ td{
             Contactos guardados
         </div>
 
-        <strong class="kpi-value">
-            243
-        </strong>
-
-        <span class="kpi-change">
-            ↑ 27%
-        </span>
+        <strong class="kpi-value">—</strong>
 
     </div>
 
@@ -1203,13 +1194,7 @@ td{
             Leads generados
         </div>
 
-        <strong class="kpi-value">
-            87
-        </strong>
-
-        <span class="kpi-change">
-            ↑ 32%
-        </span>
+        <strong class="kpi-value">—</strong>
 
     </div>
 
@@ -1219,13 +1204,7 @@ td{
             Oportunidades
         </div>
 
-        <strong class="kpi-value">
-            14
-        </strong>
-
-        <span class="kpi-change">
-            ↑ 40%
-        </span>
+        <strong class="kpi-value">—</strong>
 
     </div>
 
@@ -1243,18 +1222,17 @@ td{
         Actividad en el tiempo
     </h2>
 
-    <div class="chart">
+    <div class="chart" aria-label="Actividad del período">
 
-        <div style="height:30%"></div>
-        <div style="height:45%"></div>
-        <div style="height:58%"></div>
-        <div style="height:51%"></div>
-        <div style="height:70%"></div>
-        <div style="height:63%"></div>
-        <div style="height:86%"></div>
-        <div style="height:72%"></div>
-
-    </div>
+                <div style="height:0%"></div>
+        <div style="height:0%"></div>
+        <div style="height:0%"></div>
+        <div style="height:0%"></div>
+        <div style="height:0%"></div>
+        <div style="height:0%"></div>
+        <div style="height:0%"></div>
+        <div style="height:0%"></div>
+</div>
 
 </div>
 
@@ -1265,24 +1243,10 @@ td{
     </div>
 
     <h2>
-        Interacciones
+        Visitas por origen
     </h2>
 
-    <div class="source">
-        <span>NFC</span>
-        <strong>52%</strong>
-    </div>
-
-    <div class="source">
-        <span>QR</span>
-        <strong>31%</strong>
-    </div>
-
-    <div class="source">
-        <span>Link directo</span>
-        <strong>17%</strong>
-    </div>
-
+    <div id="visitSources"><p>Cargando visitas…</p></div>
 </div>
 
 </div>
@@ -1550,13 +1514,9 @@ La red generada por tus PresentAR.
 
 <div class="panel">
 
-<h2>
-243 contactos
-</h2>
-
-<p>
-Acá integraremos los contactos que ya guarda actualmente cada tarjeta.
-</p>
+<h2 id="contactTotal">Contactos del equipo</h2>
+<p>Consultá las fichas y su estado en la lista de leads.</p>
+<button class="btn" type="button" id="openContactList">Ver contactos</button>
 
 </div>
 
@@ -1584,34 +1544,9 @@ Del contacto a la oportunidad comercial.
 
 <div class="panel">
 
-<h2>
-Embudo comercial
-</h2>
-
-<div class="funnel">
-
-<div>
-<b>1.284</b>
-<span>Interacciones</span>
-</div>
-
-<div>
-<b>243</b>
-<span>Contactos</span>
-</div>
-
-<div>
-<b>87</b>
-<span>Leads</span>
-</div>
-
-<div>
-<b>14</b>
-<span>Oportunidades</span>
-</div>
-
-</div>
-
+<h2>Estados de los contactos</h2>
+<p>Contactos creados en el período seleccionado, por su estado actual.</p>
+<div id="contactStates"><p>Cargando contactos…</p></div>
 </div>
 
 </section>
@@ -1654,189 +1589,9 @@ function companyHeaders(){
    EQUIPO
 ========================================= */
 
-let team = [
-
-    {
-        id:"lucas-martinez",
-        name:"Lucas Martínez",
-        role:"Administrador / Comercial",
-        status:"Activo",
-        email:"lucas@presentarstudio.com",
-
-        visits:382,
-        saved:73,
-        leads:31,
-
-        /*
-        Cuando conectemos la tarjeta real,
-        esta propiedad recibirá la foto.
-        */
-
-        photo:""
-    },
-
-    {
-        id:"miembro-2",
-        name:"Miembro 2",
-        role:"Comercial",
-        status:"Activo",
-        email:"comercial@presentarstudio.com",
-
-        visits:297,
-        saved:54,
-        leads:24,
-
-        photo:""
-    }
-
-];
-
-
-/* =========================================
-   LEADS DEMO
-========================================= */
-
-let leads = [
-
-    {
-        id:"lead-01",
-        name:"Juan Pérez",
-        company:"Empresa Industrial",
-        interest:"PresentAR Empresas",
-        email:"juan@empresaindustrial.com",
-        phone:"+54 9 291 555 0101",
-        createdAt:"2026-10-06T14:30:00-03:00",
-
-        owner:"Lucas Martínez",
-
-        source:"NFC",
-        status:"Nuevo"
-    },
-
-    {
-        id:"lead-02",
-        name:"Federico Gómez",
-        company:"Servicios del Sur",
-        interest:"Credenciales NFC",
-        email:"federico@serviciosdelsur.com",
-        phone:"+54 9 291 555 0142",
-        createdAt:"2026-10-05T11:15:00-03:00",
-
-        owner:"Lucas Martínez",
-
-        source:"Link",
-        status:"Contactado"
-    },
-
-    {
-        id:"lead-03",
-        name:"Laura Méndez",
-        company:"Grupo Comercial",
-        interest:"Tarjetas para equipo",
-        email:"laura@grupocomercial.com",
-        phone:"+54 9 11 5555 0198",
-        createdAt:"2026-10-04T17:40:00-03:00",
-
-        owner:"Miembro 2",
-
-        source:"NFC",
-        status:"Oportunidad"
-    },
-
-    {
-        id:"lead-04",
-        name:"Carlos Ruiz",
-        company:"Estudio Profesional",
-        interest:"PresentAR Personal",
-        email:"carlos@estudioprofesional.com",
-        phone:"+54 9 291 555 0160",
-        createdAt:"2026-10-03T09:20:00-03:00",
-
-        owner:"Miembro 2",
-
-        source:"QR",
-        status:"Nuevo"
-    }
-
-];
-
-
-/* =========================================
-   DATOS DEMO POR PERÍODO
-========================================= */
-
-let periodData = {
-
-    7:{
-
-        kpis:[
-            412,
-            83,
-            29,
-            5
-        ],
-
-        bars:[
-            42,
-            55,
-            48,
-            70,
-            62,
-            80,
-            91,
-            75
-        ]
-
-    },
-
-
-    30:{
-
-        kpis:[
-            1284,
-            243,
-            87,
-            14
-        ],
-
-        bars:[
-            30,
-            45,
-            58,
-            51,
-            70,
-            63,
-            86,
-            72
-        ]
-
-    },
-
-
-    90:{
-
-        kpis:[
-            3560,
-            702,
-            251,
-            43
-        ],
-
-        bars:[
-            52,
-            62,
-            58,
-            73,
-            68,
-            79,
-            88,
-            84
-        ]
-
-    }
-
-};
-
+let team = [];
+let leads = [];
+let periodData = {};
 
 /* =========================================
    AVATARES
@@ -1872,13 +1627,11 @@ function avatarHTML(member){
         <div class="member-avatar">
 
             <img
-                src="${member.photo}"
-                alt="${member.name}"
+                src="${escapeHTML(member.photo)}"
+                alt="${escapeHTML(member.name)}"
 
-                onerror="
-                    this.parentElement.innerHTML =
-                    '${getInitials(member.name)}'
-                "
+                data-initials="${escapeHTML(getInitials(member.name))}"
+                onerror="this.parentElement.textContent=this.dataset.initials"
             >
 
         </div>
@@ -1892,7 +1645,7 @@ function avatarHTML(member){
 
     <div class="member-avatar">
 
-        ${getInitials(member.name)}
+        ${escapeHTML(getInitials(member.name))}
 
     </div>
 
@@ -1928,7 +1681,7 @@ function ownerAvatar(name){
 
     <div class="member-avatar">
 
-        ${getInitials(name)}
+        ${escapeHTML(getInitials(name))}
 
     </div>
 
@@ -2256,11 +2009,11 @@ function renderTeam(){
                         >
 
                             <strong>
-                                ${member.name}
+                                ${escapeHTML(member.name)}
                             </strong>
 
                             <small>
-                                ${member.role}
+                                ${escapeHTML(member.role)}
                             </small>
 
                         </div>
@@ -2629,13 +2382,13 @@ function renderDashboardTeam(){
 
                             <strong>
 
-                                ${member.name}
+                                ${escapeHTML(member.name)}
 
                             </strong>
 
                             <small>
 
-                                ${member.role}
+                                ${escapeHTML(member.role)}
 
                             </small>
 
@@ -2692,10 +2445,9 @@ function statusClass(status){
     if(status === "Contactado")
         return "contact";
 
-    if(status === "Oportunidad")
-        return "opportunity";
-
-    return "win";
+    if(status === "Oportunidad") return "opportunity";
+    if(status === "Vendido") return "win";
+    return "closed";
 
 }
 
@@ -2719,7 +2471,7 @@ function renderLeads(){
 
                     <strong>
 
-                        ${lead.name}
+                        ${escapeHTML(lead.name)}
 
                     </strong>
 
@@ -2728,14 +2480,14 @@ function renderLeads(){
 
                 <td>
 
-                    ${lead.company}
+                    ${escapeHTML(lead.company)}
 
                 </td>
 
 
                 <td>
 
-                    ${lead.interest}
+                    ${escapeHTML(lead.interest)}
 
                 </td>
 
@@ -2752,7 +2504,7 @@ function renderLeads(){
 
                         <span>
 
-                            ${lead.owner}
+                            ${escapeHTML(lead.owner)}
 
                         </span>
 
@@ -2763,7 +2515,7 @@ function renderLeads(){
 
                 <td>
 
-                    ${lead.source}
+                    ${escapeHTML(lead.source)}
 
                 </td>
 
@@ -2779,7 +2531,7 @@ function renderLeads(){
                         "
                     >
 
-                        ${lead.status}
+                        ${escapeHTML(lead.status)}
 
                     </span>
 
@@ -2810,7 +2562,7 @@ function renderLeads(){
 
                     <strong>
 
-                        ${lead.name}
+                        ${escapeHTML(lead.name)}
 
                     </strong>
 
@@ -2818,7 +2570,7 @@ function renderLeads(){
 
                     <small>
 
-                        ${lead.company}
+                        ${escapeHTML(lead.company)}
 
                     </small>
 
@@ -2841,7 +2593,7 @@ function renderLeads(){
                             "
                         >
 
-                            ${lead.owner}
+                            ${escapeHTML(lead.owner)}
 
                         </span>
 
@@ -2861,7 +2613,7 @@ function renderLeads(){
                         "
                     >
 
-                        ${lead.status}
+                        ${escapeHTML(lead.status)}
 
                     </span>
 
@@ -2955,19 +2707,13 @@ function changePeriod(days){
         );
 
 
-    bars
-    .forEach(
-        (bar,index)=>{
-
-            bar.style.height =
-
-                data.bars[index]
-                +
-                "%";
-
-        }
-    );
-
+    const peak = Math.max(1,...data.bars);
+    bars.forEach((bar,index)=>{
+        const count = data.bars[index];
+        bar.style.height = Math.round(count*100/peak)+'%';
+        bar.title = count===1?'1 interacción':numberFormat.format(count)+' interacciones';
+    });
+    renderPeriodBreakdowns(data);
 }
 
 
@@ -2976,6 +2722,7 @@ function changePeriod(days){
 ========================================= */
 
 function customPeriod(){
+    if(!periodData[30]) return;
 
     const from =
 
@@ -3371,56 +3118,64 @@ if(reportButton){
 function normalizeCompanyStatus(value){
     const status = String(value || 'new').toLowerCase();
     if(status === 'new' || status === 'nuevo') return 'Nuevo';
-    if(status === 'contactado' || status === 'active' || status === 'en gestión') return 'Contactado';
+    if(status === 'contactado' || status === 'active' || status === 'replied' || status === 'en gestión') return 'Contactado';
     if(status === 'oportunidad' || status === 'interesado') return 'Oportunidad';
-    if(status === 'convertido' || status === 'ganado') return 'Ganado';
+    if(['vendido','convertido','ganado'].includes(status)) return 'Vendido';
+    if(status === 'no interesado') return 'No interesado';
     return 'Nuevo';
 }
 
+const visitSourceLabels = {nfc:'NFC',qr:'QR',web:'Web',other:'Otros'};
+const companyStatuses = ['Nuevo','Contactado','Oportunidad','Vendido','No interesado'];
+const numberFormat = new Intl.NumberFormat('es-AR');
+
 function buildPeriodData(visits,contacts){
-    const result = {};
-    [7,30,90].forEach(days=>{
-        const since = Date.now() - days * 86400000;
-        const filteredVisits = visits.filter(item=>new Date(item.created_at).getTime() >= since);
-        const filteredContacts = contacts.filter(item=>new Date(item.created_at).getTime() >= since);
-        const saved = filteredVisits.filter(item=>/guardar|vcard|save/i.test(String(item.tipo || ''))).length;
-        const opportunities = filteredContacts.filter(item=>normalizeCompanyStatus(item.estado)==='Oportunidad').length;
-        const bars = Array(8).fill(0);
-        filteredVisits.forEach(item=>{
-            const age = Math.max(0,Date.now()-new Date(item.created_at).getTime());
-            const bucket = Math.min(7,Math.floor(age / Math.max(1,(days*86400000/8))));
-            bars[7-bucket] += 1;
-        });
-        const max = Math.max(1,...bars);
-        result[days] = {
-            kpis:[filteredVisits.length,saved,filteredContacts.length,opportunities],
-            bars:bars.map(value=>Math.round((value/max)*100))
-        };
-    });
-    return result;
+    const now = Date.now();
+    return Object.fromEntries([7,30,90].map(days =>
+        [days,buildRangeData(visits,contacts,now-days*86400000,now)]
+    ));
 }
 
-function buildRangeData(visits,contacts,start,end=Date.now()){
-    const filteredVisits = visits.filter(item=>{
-        const value = new Date(item.created_at).getTime();
-        return value >= start && value <= end;
-    });
-    const filteredContacts = contacts.filter(item=>{
-        const value = new Date(item.created_at).getTime();
-        return value >= start && value <= end;
-    });
-    const saved = filteredVisits.filter(item=>/guardar|vcard|save/i.test(String(item.tipo || ''))).length;
-    const opportunities = filteredContacts.filter(item=>normalizeCompanyStatus(item.estado)==='Oportunidad').length;
+function buildRangeData(visits,contacts,start,end){
+    const inRange = item => {
+        const time = new Date(item.created_at).getTime();
+        return time >= start && time <= end;
+    };
+    const filteredVisits = visits.filter(inRange);
+    const filteredContacts = contacts.filter(inRange);
+    const sources = {nfc:0,qr:0,web:0,other:0};
+    const statuses = Object.fromEntries(companyStatuses.map(status=>[status,0]));
     const bars = Array(8).fill(0);
     const duration = Math.max(1,end-start);
-    filteredVisits.forEach(item=>{
-        const offset = Math.max(0,new Date(item.created_at).getTime()-start);
-        const bucket = Math.min(7,Math.floor(offset/(duration/8)));
-        bars[bucket] += 1;
-    });
-    const max = Math.max(1,...bars);
-    return {kpis:[filteredVisits.length,saved,filteredContacts.length,opportunities],bars:bars.map(value=>Math.round((value/max)*100))};
+    let saved = 0;
+    for(const visit of filteredVisits){
+        const type = String(visit.tipo || '').trim().toLowerCase();
+        const bucket = Math.min(7,Math.floor((new Date(visit.created_at).getTime()-start)/(duration/8)));
+        bars[bucket]++;
+        if(/guardar|vcard|save/.test(type)) saved++;
+        else sources[Object.hasOwn(sources,type)?type:'other']++;
+    }
+    for(const contact of filteredContacts) statuses[normalizeCompanyStatus(contact.estado)]++;
+    return {
+        kpis:[filteredVisits.length,saved,filteredContacts.length,statuses.Oportunidad],
+        bars,
+        sources,
+        statuses
+    };
 }
+
+function renderPeriodBreakdowns(data){
+    const row = (label,value) => '<div class="source"><span>'+label+'</span><strong>'+value+'</strong></div>';
+    const sources = Object.entries(data.sources).filter(([,count])=>count>0);
+    const total = sources.reduce((sum,[,count])=>sum+count,0);
+    document.getElementById('visitSources').innerHTML = sources.length
+        ? sources.map(([type,count])=>row(visitSourceLabels[type],numberFormat.format(count)+' · '+Math.round(count*100/total)+'%')).join('')
+        : '<p>Sin visitas en el período seleccionado.</p>';
+    document.getElementById('contactStates').innerHTML = companyStatuses
+        .map(status=>row(status,numberFormat.format(data.statuses[status]))).join('');
+}
+
+document.getElementById('openContactList').onclick=()=>document.querySelector('[data-page="leads"]').click();
 
 let companyVisits = [];
 let companyContacts = [];
@@ -3436,11 +3191,10 @@ async function loadCompanyData(){
 
     team = [];
     leads = [];
-    periodData = buildPeriodData([],[]);
+    periodData = {};
     renderTeam();
     renderDashboardTeam();
     renderLeads();
-    changePeriod(30);
 
     try{
         const headers = companyHeaders();
@@ -3515,14 +3269,19 @@ async function loadCompanyData(){
         }));
         companyVisits = visits;
         companyContacts = contacts;
+        document.getElementById('contactTotal').textContent = numberFormat.format(contacts.length)+(contacts.length===1?' contacto':' contactos');
         periodData = buildPeriodData(visits,contacts);
 
         renderTeam();
         renderDashboardTeam();
         renderLeads();
         changePeriod(30);
+        document.getElementById('companyLoadStatus').hidden = true;
     }catch(error){
         console.error('PresentAR Empresas:',error);
+        document.getElementById('companyLoadStatus').textContent = 'No pudimos cargar las métricas de la empresa.';
+        document.getElementById('visitSources').textContent = 'Origen de las visitas no disponible.';
+        document.getElementById('contactStates').textContent = 'Estados de contactos no disponibles.';
         const table = document.getElementById('teamTable');
         if(table) table.innerHTML = `<tr><td colspan="6"><strong>No pudimos cargar el equipo.</strong><br><small>${escapeHTML(error.message)}</small></td></tr>`;
     }
