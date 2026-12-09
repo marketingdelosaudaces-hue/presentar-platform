@@ -239,6 +239,8 @@ window.addEventListener('DOMContentLoaded',()=>{setTimeout(presentarStartupHelp,
 #presentar-home-proto .pr-agenda{display:flex;align-items:center;gap:8px;border:0;background:#efeaff;color:#6840d8;font:inherit;font-size:12px;font-weight:800;border-radius:13px;padding:11px 13px;margin:-3px 0 15px;width:100%;text-align:left}
 #presentar-home-proto .pr-agenda span{flex:1}
 #presentar-home-proto .pr-agenda svg{width:16px;height:16px}
+#presentar-home-proto #pn-reminders{margin:12px 0 0}
+#presentar-home-proto #pr-back-contact{margin-top:12px}
 #presentar-home-proto .pr-settings{line-height:1.6;color:#6d6880}
 #presentar-home-proto .pr-hero-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:19px;background:#ceff22;color:#5733b3;margin:6px 0 16px}
 #presentar-home-proto .pr-hero-icon svg{width:28px;height:28px}
@@ -1117,24 +1119,67 @@ function pushIOSNeedsInstall(){const ios=/iPad|iPhone|iPod/.test(navigator.userA
 function pushIsProduction(){return location.origin==='https://app.presentarstudio.com'}
 async function pushRegistration(){if(!navigator.serviceWorker)return null;const reg=await navigator.serviceWorker.getRegistration(new URL('app.html',location.href).href);return reg&&new URL(reg.active?.scriptURL||reg.waiting?.scriptURL||reg.installing?.scriptURL||location.href).pathname==='/presentar-app-sw.js'?reg:null}
 async function currentPushSubscription(){const reg=await pushRegistration();return reg?await reg.pushManager.getSubscription():null}
-function updatePushLabels(){const label=pushDeviceState.enabled?'Recordatorios activados':'Activar recordatorios';const agendaButton=root.querySelector('#pr-agenda');if(agendaButton)agendaButton.querySelector('span').textContent=label;const profile=root.querySelector('#pr-profile');if(profile)profile.querySelector('small').textContent=pushDeviceState.enabled?'Avisos '+(pushDeviceState.leadMinutes?'con '+(pushDeviceState.leadMinutes===1440?'un día':pushDeviceState.leadMinutes+' min')+' de anticipación.':'a la hora de la acción.'):'Recibí avisos de reuniones y próximas acciones.'}
-async function refreshPushState(){const cardId=liveCard?.id;if(!cardId||!contactsEnabled)return;pushDeviceState={enabled:false,leadMinutes:15,publicKey:'',showContactNameOnCalls:false};try{if(pushSupported()&&Notification.permission==='granted'){const sub=await currentPushSubscription();if(sub){const state=await apiCall('push_status',{endpoint:sub.endpoint});if(liveCard?.id===cardId)pushDeviceState=state}}}catch{}updatePushLabels()}
+function remindersEnabledHere(){
+ return !!(pushIsProduction()&&pushSupported()&&!pushIOSNeedsInstall()&&Notification.permission==='granted'&&pushDeviceState.enabled);
+}
+function reminderLeadText(minutes){
+ if(minutes===1440)return 'un día antes';
+ if(minutes===60)return 'una hora antes';
+ if(minutes>0)return minutes+' min antes';
+ return 'a la hora de la acción';
+}
+function updatePushLabels(){
+ const enabled=remindersEnabledHere();
+ const label=enabled?'Recordatorios activados':'Activar recordatorios';
+ const agendaButton=root.querySelector('#pr-agenda');
+ if(agendaButton)agendaButton.querySelector('span').textContent=label;
+ const profile=root.querySelector('#pr-profile');
+ if(profile)profile.querySelector('small').textContent=enabled?'Avisos '+reminderLeadText(pushDeviceState.leadMinutes)+'.':'Recibí avisos de reuniones y próximas acciones.';
+ const fromContact=body.querySelector('#pn-reminders span');
+ if(fromContact)fromContact.textContent=enabled?'Aviso '+reminderLeadText(pushDeviceState.leadMinutes)+' · Configurar':'Activar aviso en este dispositivo';
+}
+async function refreshPushState(){
+ const cardId=liveCard?.id;
+ if(!cardId||!contactsEnabled)return;
+ const pending={enabled:false,leadMinutes:15,publicKey:'',showContactNameOnCalls:false};
+ pushDeviceState=pending;
+ try{
+  if(pushSupported()&&Notification.permission==='granted'){
+   const sub=await currentPushSubscription();
+   if(sub){
+    const state=await apiCall('push_status',{endpoint:sub.endpoint});
+    if(liveCard?.id===cardId&&pushDeviceState===pending)pushDeviceState=state;
+   }
+  }
+ }catch{}
+ updatePushLabels();
+}
 function initializePushUI(){if(!contactsEnabled){root.querySelector('#pr-profile')?.setAttribute('hidden','');root.querySelector('#pr-agenda')?.setAttribute('hidden','');return}root.querySelector('#pr-profile')?.removeAttribute('hidden');root.querySelector('#pr-agenda')?.removeAttribute('hidden');if(!root.querySelector('#pr-profile')){
  const button=document.createElement('button');button.id='pr-profile';button.type='button';button.className='pr-profile';button.innerHTML='<span class="pr-bell">'+icon('bell-ring')+'</span><span><strong>Recordatorios</strong><small>Recibí avisos de reuniones y próximas acciones.</small></span>'+icon('chevron-right');button.onclick=openReminderSettings;root.querySelector('.pf-help').before(button);
  const agendaButton=document.createElement('button');agendaButton.id='pr-agenda';agendaButton.type='button';agendaButton.className='pr-agenda';agendaButton.innerHTML=icon('bell')+'<span>Activar recordatorios</span>'+icon('chevron-right');agendaButton.onclick=openReminderSettings;const upcoming=document.createElement('section');upcoming.id='pr-upcoming';upcoming.hidden=true;root.querySelector('#pa-contacts-view .px-heading').after(agendaButton,upcoming);
  }updatePushLabels();void refreshPushState()}
-async function openReminderSettings(){
+async function openReminderSettings({contactId,justSaved=false}={}){
+ const contact=contactId?sampleContacts.find(c=>c.id===contactId):null;
+ const action=contact? actionInfo(contact):null;
+ const intro=justSaved&&action?'<p role="status"><strong>'+safe(actionNames[action.a.type]||'Acción')+' guardada · '+safe(action.when)+'</strong></p>':'';
  const ios=pushIOSNeedsInstall(),supported=pushSupported(),production=pushIsProduction();
- sheet('Recordatorios',`<div class="pr-settings"><span class="pr-hero-icon">${icon('bell-ring')}</span><h2>Que no se te pase.</h2><p>Recibí una notificación en este dispositivo antes de tu próxima acción, incluso con la app cerrada.</p><p class="pr-privacy">Tocá el aviso para abrir la ficha en PresentAR.</p>${ios?'<div class="pr-info"><strong>Primero, agregá PresentAR al inicio.</strong><p>En Safari, tocá Compartir → Agregar a pantalla de inicio. Abrí PresentAR desde ese ícono y activá los avisos.</p></div>':!supported?'<div class="pr-info">Este navegador no ofrece notificaciones push. Abrí PresentAR en un navegador compatible o desde la app instalada.</div>':''}${!production?'<div class="pr-info">Los avisos se activan desde <strong>app.presentarstudio.com</strong>.</div>':''}<p id="pr-state" class="pr-state" role="status" aria-live="polite">Revisando este dispositivo…</p><label for="pr-lead">¿Cuándo querés el aviso?<select id="pr-lead"><option value="0">A la hora de la acción</option><option value="5">5 minutos antes</option><option value="15" selected>15 minutos antes</option><option value="30">30 minutos antes</option><option value="60">Una hora antes</option><option value="1440">Un día antes</option></select></label><p class="pc-hint">Aplica a las próximas acciones de tu Agenda en este dispositivo. Las acciones realizadas, archivadas o de contactos marcados No contactar no generan nuevos avisos.</p><label><input type="checkbox" id="pr-show-call-name"> Mostrar el nombre del contacto en avisos de llamada</label><label id="pr-new-contacts-option" hidden><input id="pr-new-contacts" type="checkbox"> Avisar cuando alguien complete el formulario de mi tarjeta</label><p class="pr-privacy">Si activás esta opción, el nombre puede aparecer en la pantalla bloqueada.</p><div class="pr-buttons"><button type="button" id="pr-enable" disabled>Activar en este dispositivo</button><button type="button" id="pr-save" hidden>Guardar preferencias</button><button type="button" id="pr-test" hidden>Enviar prueba</button><button type="button" id="pr-disable" hidden>Desactivar en este dispositivo</button><button type="button" id="pr-install" ${pushInstallPrompt?'':'hidden'}>Instalar PresentAR</button></div><p id="pr-feedback" role="status" aria-live="polite"></p><p class="pr-footnote">La recepción depende de la conexión y de los permisos y ajustes del celular. El modo No molestar puede silenciar los avisos.</p></div>`);
+ sheet('Recordatorios',`<div class="pr-settings"><span class="pr-hero-icon">${icon('bell-ring')}</span><h2>Que no se te pase.</h2>${intro}<p>Recibí una notificación en este dispositivo antes de tu próxima acción, incluso con la app cerrada.</p><p class="pr-privacy">Tocá el aviso para abrir la ficha en PresentAR.</p>${ios?'<div class="pr-info"><strong>Primero, agregá PresentAR al inicio.</strong><p>En Safari, tocá Compartir → Agregar a pantalla de inicio. Abrí PresentAR desde ese ícono y activá los avisos.</p></div>':!supported?'<div class="pr-info">Este navegador no ofrece notificaciones push. Abrí PresentAR en un navegador compatible o desde la app instalada.</div>':''}${!production?'<div class="pr-info">Los avisos se activan desde <strong>app.presentarstudio.com</strong>.</div>':''}<p id="pr-state" class="pr-state" role="status" aria-live="polite">Revisando este dispositivo…</p><label for="pr-lead">¿Cuándo querés el aviso?<select id="pr-lead"><option value="0">A la hora de la acción</option><option value="5">5 minutos antes</option><option value="15" selected>15 minutos antes</option><option value="30">30 minutos antes</option><option value="60">Una hora antes</option><option value="1440">Un día antes</option></select></label><p class="pc-hint">La anticipación se aplica a las próximas acciones de tu Agenda en este dispositivo.</p><label><input type="checkbox" id="pr-show-call-name"> Mostrar el nombre del contacto en avisos de llamada</label><label id="pr-new-contacts-option" hidden><input id="pr-new-contacts" type="checkbox"> Avisar cuando alguien complete el formulario de mi tarjeta</label><p class="pr-privacy">Si activás esta opción, el nombre puede aparecer en la pantalla bloqueada.</p><div class="pr-buttons"><button type="button" id="pr-enable" disabled>Activar en este dispositivo</button><button type="button" id="pr-save" hidden>Guardar preferencias</button><button type="button" id="pr-test" hidden>Enviar prueba</button><button type="button" id="pr-disable" hidden>Desactivar en este dispositivo</button><button type="button" id="pr-install" ${pushInstallPrompt?'':'hidden'}>Instalar PresentAR</button></div><p id="pr-feedback" role="status" aria-live="polite"></p>${contact?'<button class="pc-secondary" type="button" id="pr-back-contact">Volver al contacto</button>':''}<p class="pr-footnote">La recepción depende de la conexión y de los permisos y ajustes del celular. El modo No molestar puede silenciar los avisos.</p></div>`);
  const panel=body.querySelector('.pr-settings'),status=body.querySelector('#pr-state'),feedback=body.querySelector('#pr-feedback'),lead=body.querySelector('#pr-lead'),showContactName=body.querySelector('#pr-show-call-name'),newContacts=body.querySelector('#pr-new-contacts'),enable=body.querySelector('#pr-enable');
- const sync=()=>{if(!panel.isConnected)return;lead.value=String(pushDeviceState.leadMinutes);showContactName.checked=pushDeviceState.showContactNameOnCalls===true;newContacts.closest('label').hidden=pushDeviceState.canNotifyNewContacts!==true;newContacts.checked=pushDeviceState.notifyNewContacts===true;const enabled=pushDeviceState.enabled&&supported&&Notification.permission==='granted';status.textContent=enabled?'Avisos activados en este dispositivo.':supported&&Notification.permission==='denied'?'Los avisos están bloqueados. Habilitá Notificaciones en los permisos del sitio y volvé a intentarlo.':'Avisos desactivados en este dispositivo.';enable.hidden=enabled;enable.disabled=ios||!supported||!production||!pushDeviceState.publicKey||Notification.permission==='denied';['pr-save','pr-test','pr-disable'].forEach(id=>body.querySelector('#'+id).hidden=!enabled);updatePushLabels()};
+ const back=panel.querySelector('#pr-back-contact');
+ if(back)back.onclick=()=>{
+  const index=sampleContacts.findIndex(c=>c.id===contactId);
+  if(index<0){close();return}
+  detail(index);
+  body.querySelector('#pn-reminders')?.focus();
+ };
+ const sync=()=>{if(!panel.isConnected)return;lead.value=String(pushDeviceState.leadMinutes);showContactName.checked=pushDeviceState.showContactNameOnCalls===true;newContacts.closest('label').hidden=pushDeviceState.canNotifyNewContacts!==true;newContacts.checked=pushDeviceState.notifyNewContacts===true;const enabled=remindersEnabledHere();status.textContent=enabled?'Avisos activados en este dispositivo.':supported&&Notification.permission==='denied'?'Los avisos están bloqueados. Habilitá Notificaciones en los permisos del sitio y volvé a intentarlo.':'Avisos desactivados en este dispositivo.';enable.hidden=enabled;enable.disabled=ios||!supported||!production||!pushDeviceState.publicKey||Notification.permission==='denied';['pr-save','pr-test','pr-disable'].forEach(id=>body.querySelector('#'+id).hidden=!enabled);updatePushLabels()};
  const saveSubscription=async sub=>{const result=await apiCall('push_subscribe',{subscription:sub.toJSON(),leadMinutes:Number(lead.value),showContactNameOnCalls:showContactName.checked,notifyNewContacts:newContacts.checked,origin:location.origin});pushDeviceState={...pushDeviceState,...result};sync()};
  enable.onclick=()=>{let permission;try{permission=Notification.requestPermission()}catch{feedback.textContent='No se pudo pedir el permiso. Revisá los ajustes del navegador.';return}guardMutation(enable,async()=>{
   if(await permission!=='granted')throw Error('No se habilitaron las notificaciones. Podés cambiar el permiso desde los ajustes del sitio.');
   const reg=await navigator.serviceWorker.register('presentar-app-sw.js',{scope:'./app.html',updateViaCache:'none'});
   if(!reg.active)await new Promise((resolve,reject)=>{const worker=reg.installing||reg.waiting;if(!worker)return reject(Error('No se pudo activar el servicio de avisos.'));const timer=setTimeout(()=>reject(Error('La activación tardó demasiado. Volvé a intentar.')),10000);worker.addEventListener('statechange',()=>{if(worker.state==='activated'){clearTimeout(timer);resolve()}else if(worker.state==='redundant'){clearTimeout(timer);reject(Error('No se pudo activar el servicio de avisos.'))}})});
   let sub=await reg.pushManager.getSubscription();if(!sub){const value=pushDeviceState.publicKey.replace(/-/g,'+').replace(/_/g,'/');const key=Uint8Array.from(atob(value),c=>c.charCodeAt(0));sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}
-  await saveSubscription(sub);feedback.textContent='Listo. Podés enviar una prueba para verificar la recepción.';
+  await saveSubscription(sub);feedback.textContent=contact?'Avisos activados para tus próximas acciones.':'Listo. Podés enviar una prueba para verificar la recepción.';
  },feedback)};
  body.querySelector('#pr-save').onclick=()=>guardMutation(body.querySelector('#pr-save'),async()=>{const sub=await currentPushSubscription();if(!sub)throw Error('Volvé a activar los avisos en este dispositivo.');await saveSubscription(sub);feedback.textContent='Preferencias guardadas.'},feedback);
  body.querySelector('#pr-test').onclick=()=>guardMutation(body.querySelector('#pr-test'),async()=>{const sub=await currentPushSubscription();if(!sub)throw Error('Volvé a activar los avisos.');await apiCall('push_test',{endpoint:sub.endpoint});feedback.textContent='Prueba enviada al servicio de notificaciones. Revisá si llegó al dispositivo.'},feedback);
@@ -1392,9 +1437,44 @@ function renderMeetingCalendar(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&root.querySelector('#pm-meetings'))void refreshCalendarData()});
 
-function nextActionPanel(c){if(!outreachAvailable(c))return '<section class="pc-block"><h3>Próxima acción</h3><p class="pc-hint">'+(c.doNotContact?'El seguimiento está pausado porque pidió no recibir mensajes.':'El contacto está archivado. Recuperalo para programar un nuevo paso.')+'</p></section>';const info=actionInfo(c);return `<section class="pc-block pn-action-block"><div class="pn-section-heading"><h3>Próxima acción</h3>${icon('calendar-clock')}</div>${info?`<div class="pn-next pn-next-detail" data-due="${info.tone}"><span class="pn-action-icon">${icon(actionIcons[info.a.type]||'clock')}</span><span><strong>${safe(actionNames[info.a.type]||'Otra acción')}</strong><small>${safe(info.when)}</small></span><b>${info.label}</b></div>${info.a.note?'<p class="pn-action-note">'+safe(info.a.note)+'</p>':''}<div class="pn-action-buttons"><button type="button" id="pn-done">${icon('check')} Marcar realizada</button><button type="button" id="pn-plan">Reprogramar</button></div><button type="button" class="pn-text-button" id="pn-remove">Quitar recordatorio</button>`:`<p class="pc-hint">Que ninguna conversación quede pendiente. Elegí qué hacer y cuándo.</p><button type="button" class="pc-secondary" id="pn-plan">${icon('plus')} Programar acción</button>`}<form id="pn-form" hidden><label for="pn-type">¿Qué vas a hacer?<select id="pn-type">${Object.entries(actionNames).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label for="pn-at">Fecha y hora<input id="pn-at" type="datetime-local" required></label><label for="pn-note">Detalle (opcional)<input id="pn-note" maxlength="250" placeholder="Ej.: consultar por el presupuesto"></label><p class="pc-hint pn-zone">Horario local de tu dispositivo. Se marca en rojo cuando vence.</p><div class="pn-action-buttons"><button type="submit">Guardar acción</button><button type="button" id="pn-cancel">Cancelar</button></div><p id="pn-feedback" role="status"></p></form></section>`}
+function nextActionPanel(c){if(!outreachAvailable(c))return '<section class="pc-block"><h3>Próxima acción</h3><p class="pc-hint">'+(c.doNotContact?'El seguimiento está pausado porque pidió no recibir mensajes.':'El contacto está archivado. Recuperalo para programar un nuevo paso.')+'</p></section>';const info=actionInfo(c);return `<section class="pc-block pn-action-block"><div class="pn-section-heading"><h3>Próxima acción</h3>${icon('calendar-clock')}</div>${info?`<div class="pn-next pn-next-detail" data-due="${info.tone}"><span class="pn-action-icon">${icon(actionIcons[info.a.type]||'clock')}</span><span><strong>${safe(actionNames[info.a.type]||'Otra acción')}</strong><small>${safe(info.when)}</small></span><b>${info.label}</b></div>${info.a.note?'<p class="pn-action-note">'+safe(info.a.note)+'</p>':''}<div class="pn-action-buttons"><button type="button" id="pn-done">${icon('check')} Marcar realizada</button><button type="button" id="pn-plan">Reprogramar</button></div><button type="button" class="pn-text-button" id="pn-remove">Quitar recordatorio</button>${info.date.getTime()>Date.now()?'<button type="button" class="pr-agenda" id="pn-reminders">'+icon('bell')+'<span>Configurar aviso</span>'+icon('chevron-right')+'</button>':''}`:`<p class="pc-hint">Que ninguna conversación quede pendiente. Elegí qué hacer y cuándo.</p><button type="button" class="pc-secondary" id="pn-plan">${icon('plus')} Programar acción</button>`}<form id="pn-form" hidden><label for="pn-type">¿Qué vas a hacer?<select id="pn-type">${Object.entries(actionNames).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')}</select></label><label for="pn-at">Fecha y hora<input id="pn-at" type="datetime-local" required></label><label for="pn-note">Detalle (opcional)<input id="pn-note" maxlength="250" placeholder="Ej.: consultar por el presupuesto"></label><p class="pc-hint pn-zone">Horario local de tu dispositivo. Se marca en rojo cuando vence.</p><div class="pn-action-buttons"><button type="submit">Guardar acción</button><button type="button" id="pn-cancel">Cancelar</button></div><p id="pn-feedback" role="status"></p></form></section>`}
 function localDateValue(date){const pad=n=>String(n).padStart(2,'0');return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+'T'+pad(date.getHours())+':'+pad(date.getMinutes())}
-function attachNextAction(i){const c=sampleContacts[i];if(!outreachAvailable(c))return;const form=body.querySelector('#pn-form');body.querySelector('#pn-plan').onclick=()=>{form.hidden=false;body.querySelector('#pn-type').value=c.nextAction?.type||'call';body.querySelector('#pn-at').value=localDateValue(c.nextAction?new Date(c.nextAction.at):new Date(Date.now()+3600000));body.querySelector('#pn-note').value=c.nextAction?.note||'';body.querySelector('#pn-type').focus()};body.querySelector('#pn-cancel').onclick=()=>form.hidden=true;form.onsubmit=e=>{e.preventDefault();guardMutation(form.querySelector('[type=submit]'),async()=>{const date=new Date(body.querySelector('#pn-at').value);if(!Number.isFinite(date.getTime()))throw Error('Elegí una fecha y hora válidas.');await saveAgendaLive(c,{type:body.querySelector('#pn-type').value,at:date.toISOString(),note:body.querySelector('#pn-note').value.trim()});detail(i);toast.textContent='Acción guardada.'},body.querySelector('#pn-feedback'))};const done=body.querySelector('#pn-done'),remove=body.querySelector('#pn-remove');if(done)done.onclick=()=>guardMutation(done,async()=>{await saveAgendaLive(c,null,'complete');detail(i);toast.textContent='Acción realizada.'});if(remove)remove.onclick=()=>guardMutation(remove,async()=>{await saveAgendaLive(c,null,'remove');detail(i);toast.textContent='Recordatorio quitado.'})}
+function attachNextAction(i){
+ const c=sampleContacts[i];
+ if(!outreachAvailable(c))return;
+ const form=body.querySelector('#pn-form'),field=id=>form.querySelector('#'+id);
+ const reminderButton=body.querySelector('#pn-reminders');
+ if(reminderButton)reminderButton.onclick=()=>openReminderSettings({contactId:c.id});
+ updatePushLabels();
+ body.querySelector('#pn-plan').onclick=()=>{
+  form.hidden=false;
+  field('pn-type').value=c.nextAction?.type||'call';
+  field('pn-at').value=localDateValue(c.nextAction?new Date(c.nextAction.at):new Date(Date.now()+3600000));
+  field('pn-note').value=c.nextAction?.note||'';
+  field('pn-type').focus();
+ };
+ field('pn-cancel').onclick=()=>form.hidden=true;
+ form.onsubmit=e=>{
+  e.preventDefault();
+  guardMutation(form.querySelector('[type=submit]'),async()=>{
+   const date=new Date(field('pn-at').value);
+   if(!Number.isFinite(date.getTime()))throw Error('Elegí una fecha y hora válidas.');
+   await saveAgendaLive(c,{type:field('pn-type').value,at:date.toISOString(),note:field('pn-note').value.trim()});
+   if(!form.isConnected||overlay.hidden)return;
+   const contactIndex=sampleContacts.findIndex(contact=>contact.id===c.id);
+   if(contactIndex<0)return;
+   if(new Date(c.nextAction?.at).getTime()>Date.now()&&!remindersEnabledHere()){
+    void openReminderSettings({contactId:c.id,justSaved:true});
+    return;
+   }
+   detail(contactIndex);
+   toast.textContent='Acción guardada.';
+  },field('pn-feedback'));
+ };
+ const done=body.querySelector('#pn-done'),remove=body.querySelector('#pn-remove');
+ if(done)done.onclick=()=>guardMutation(done,async()=>{await saveAgendaLive(c,null,'complete');detail(i);toast.textContent='Acción realizada.'});
+ if(remove)remove.onclick=()=>guardMutation(remove,async()=>{await saveAgendaLive(c,null,'remove');detail(i);toast.textContent='Recordatorio quitado.'});
+}
 function savePhoneContact(c){
 const esc=v=>String(v||'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
 const nameParts=c.name.trim().split(/\s+/),first=c.firstName||nameParts.shift()||'',last=c.lastName||nameParts.join(' ');
