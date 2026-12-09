@@ -213,6 +213,7 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 .day-name{font-size:10px;color:var(--text4);margin-bottom:2px;letter-spacing:.04em;text-transform:uppercase}
 .day-num{font-size:16px;font-weight:500;color:var(--text)}
 .slots-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.booking-hint{grid-column:1/-1;margin:0;color:var(--text2);font-size:13px;line-height:1.4}
 .slot{padding:9px 6px;border-radius:11px;border:1px solid var(--border);font-size:12px;color:var(--text);text-align:center;cursor:pointer;font-weight:500;background:var(--white);transition:all .15s}
 .slot:hover{background:var(--gray-soft);transform:scale(1.04)}
 .slot.taken{color:#c4c2bd;text-decoration:line-through;cursor:not-allowed;background:var(--gray-soft)}
@@ -246,6 +247,7 @@ a.btn-confirm{text-decoration:none}
 /* FORM */
 .form-box{background:var(--white);border-radius:22px;padding:18px;margin:6px}
 .form-field{width:100%;padding:12px 14px;background:var(--white);border:1px solid var(--border2);border-radius:12px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);margin-bottom:8px;outline:none;transition:border-color .15s}
+textarea.form-field{display:block;min-height:76px;resize:vertical}
 .form-field:focus{border-color:var(--accent)}
 .form-field::placeholder{color:var(--text4)}
 .form-submit{width:100%;padding:13px;background:var(--black);color:#fff;border:none;border-radius:12px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;margin-top:4px;transition:opacity .15s}
@@ -711,8 +713,7 @@ function renderCard(d, links) {
       <input class="form-field" type="text" id="f-empresa" placeholder="Empresa">
       <input class="form-field" type="email" id="f-email" placeholder="Email">
       <input class="form-field" type="tel" id="f-celular" placeholder="Celular">
-      <label for="f-mensaje">Mensaje (opcional)</label>
-      <textarea class="form-field" id="f-mensaje" maxlength="1500" rows="3"></textarea>
+      <textarea class="form-field" id="f-mensaje" placeholder="Mensaje (opcional)" aria-label="Mensaje (opcional)" maxlength="1500" rows="3"></textarea>
       <button class="form-submit" onclick="submitForm('${d.id}',this)">Enviar mensaje</button>
     </div>` : ''}
 
@@ -837,7 +838,15 @@ function availableSlots(date) {
 }
 function resetBookingSlots() {
   selectedSlotEl = null;
-  document.getElementById('slots').replaceChildren();
+  const slots = document.getElementById('slots');
+  slots.replaceChildren();
+  return slots;
+}
+function showBookingHint(slots, text) {
+  const hint = document.createElement('p');
+  hint.className = 'booking-hint';
+  hint.textContent = text;
+  slots.append(hint);
 }
 function changeBookingMonth(delta, reset = false) {
   const today = PresentarCardSettings.clockParts(new Date()).date;
@@ -850,8 +859,7 @@ function changeBookingMonth(delta, reset = false) {
   const row = document.getElementById('days-row');
   row.replaceChildren();
   selectedDayEl = null;
-  resetBookingSlots();
-  document.getElementById('slots').textContent='Elegí un día para ver los horarios.';
+  showBookingHint(resetBookingSlots(), 'Elegí un día para ver los horarios.');
   const weekdays = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
   const month = bookingMonth.getUTCMonth();
   for(let day=new Date(bookingMonth);day.getUTCMonth()===month;day.setUTCDate(day.getUTCDate()+1)){
@@ -877,8 +885,7 @@ function selectDay(el) {
   el.classList.add('active');
   el.setAttribute('aria-pressed','true');
   selectedDayEl = el;
-  resetBookingSlots();
-  const slots=document.getElementById('slots');
+  const slots = resetBookingSlots();
   for(const time of availableSlots(el.dataset.date)){
     const button=document.createElement('button');
     button.type='button';
@@ -888,7 +895,7 @@ function selectDay(el) {
     button.addEventListener('click',()=>selectSlot(button));
     slots.append(button);
   }
-  if(!slots.children.length)slots.textContent='No quedan horarios para este día.';
+  if(!slots.children.length)showBookingHint(slots, 'No quedan horarios para este día.');
   updateReserveLabel();
 }
 function selectSlot(el) {
