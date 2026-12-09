@@ -3,9 +3,13 @@
   "framework": null,
   "rewrites": [
     {
-  "source": "/t/:alias",
-  "destination": "/tarjeta.html"
-},
+      "source": "/t/:alias",
+      "destination": "/api/tarjeta-inicio?alias=:alias"
+    },
+    {
+      "source": "/tarjeta.html",
+      "destination": "/api/tarjeta-inicio"
+    },
     {
       "source": "/tarjetas/:slug/inicio.html",
       "destination": "/api/tarjeta-inicio?slug=:slug"

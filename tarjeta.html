@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- presentar-card-meta -->
 <title>PresentAR</title>
+<meta name="description" content="Tarjeta digital PresentAR">
+<!-- /presentar-card-meta -->
+<script src="/assets/presentar-card-settings.js"></script>
 <link rel="manifest" id="pwa-manifest">
 <link rel="apple-touch-icon" id="pwa-apple-icon" sizes="180x180">
 <link rel="icon" id="pwa-favicon" type="image/png">
@@ -52,7 +56,8 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 @keyframes storyPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes slideRight{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
-.fade-section{animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both}
+.fade-section{animation:fadeUp .3s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){.fade-section{animation:none}}
 .fade-1{animation-delay:.05s}
 .fade-2{animation-delay:.12s}
 .fade-3{animation-delay:.2s}
@@ -78,7 +83,8 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 .profile-top{display:flex;align-items:flex-start;gap:16px;width:100%}
 .profile-logo{width:92px;height:92px;border-radius:22px;background:var(--black);display:flex;align-items:center;justify-content:center;border:4px solid var(--surface);overflow:hidden;flex-shrink:0;transition:transform .3s;box-shadow:0 10px 28px rgba(0,0,0,.14)}
 .profile-logo:hover{transform:rotate(-3deg) scale(1.03)}
-.profile-logo img{width:100%;height:100%;object-fit:cover}
+.profile-logo{position:relative;background:var(--accent)}
+.profile-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .profile-logo span{font-size:28px;font-weight:600;color:#fff;letter-spacing:-.5px}
 .profile-info{flex:1;min-width:0;padding-top:8px}
 .profile-info-label{font-size:11px;color:var(--text4);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -195,6 +201,8 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 .slot.taken:hover{transform:none}
 .slot.selected{background:var(--accent);color:#fff;border-color:var(--accent)}
 .btn-confirm{width:100%;margin-top:14px;padding:14px;background:var(--black);color:#fff;border:none;border-radius:14px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:opacity .15s,transform .15s}
+.btn-confirm:not(:disabled){background:var(--accent)}
+a.btn-confirm{text-decoration:none}
 .btn-confirm:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
 .btn-confirm:disabled{opacity:.4;cursor:not-allowed}
 .btn-confirm svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
@@ -322,10 +330,10 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;justify-conten
 <div class="toast" id="toast"></div>
 <div class="story-modal" id="story-modal">
   <div class="story-modal-bar" id="story-bars"></div>
-  <button class="story-modal-close" onclick="closeStory()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  <button class="story-modal-close" aria-label="Cerrar historia" onclick="closeStory()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   <div class="story-nav-area left" onclick="prevStory()"></div>
   <div class="story-nav-area right" onclick="nextStory()"></div>
-  <img class="story-modal-img" id="story-img" src="" alt="">
+  <img class="story-modal-img" id="story-img" alt="">
   <div class="story-modal-title" id="story-title"></div>
 </div>
 
@@ -424,9 +432,14 @@ function renderCard(d, links) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 
   const ini = (d.nombre||'').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  const waNum = (d.telefono||'').replace(/\D/g,'');
+  const {webUrl,html,whatsappNumber}=PresentarCardSettings;
+  const web=webUrl(d.web),linkedin=webUrl(d.linkedin),instagram=webUrl(d.instagram),facebook=webUrl(d.facebook);
+  const about=String(d.about||'').trim().replace(/\s*\|\s*$/,'');
+  const waNum = whatsappNumber(d.telefono);
+  const phoneLabel = waNum.length === 13 && waNum.startsWith('549')
+    ? '+54 9 '+waNum.slice(3,-4)+'-'+waNum.slice(-4) : String(d.telefono||'').trim();
   const waLink = waNum ? `https://wa.me/${waNum}?text=Hola%20${encodeURIComponent(d.nombre||'')}%2C%20vi%20su%20tarjeta%20y%20quisiera%20consultar` : '#';
-  const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${d.nombre||''}\nORG:${d.empresa||''}\nTITLE:${d.cargo||''}\nTEL;TYPE=CELL:${d.telefono||''}\nEMAIL:${d.email||''}\nURL:${d.web||''}\nADR;TYPE=WORK:;;${d.direccion||''};;;\nEND:VCARD`;
+  const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${d.nombre||''}\nORG:${d.empresa||''}\nTITLE:${d.cargo||''}\nTEL;TYPE=CELL:${d.telefono||''}\nEMAIL:${d.email||''}\nURL:${web}\nADR;TYPE=WORK:;;${d.direccion||''};;;\nEND:VCARD`;
   window._vcard = vcard; window._cardData = d;
 
   // CERTIFICACIONES — primero intentar parsear el JSON nuevo, sino usar el campo legacy
@@ -438,10 +451,13 @@ function renderCard(d, links) {
     certs = d.certificaciones.split(',').map(c => c.trim()).filter(Boolean).map(name => ({name, logo: null}));
   }
   const extraSocialHtml = extraSocialsHtml(links);
-  const activeLnks = links.filter(l=>l.active && !CARD_EXTRA_SOCIALS.some(n => n.key === l.social));
+  const activeLnks = links.filter(l=>l.active && !CARD_EXTRA_SOCIALS.some(n => n.key === l.social))
+    .map(l=>({...l,url:webUrl(l.url,true)})).filter(l=>l.url);
+  const blockedDates=links.find(l=>l.kind==='booking-settings')?.dates;
+  window._bookingBlockedDates=PresentarCardSettings.validDates(Array.isArray(blockedDates)?blockedDates.join(','):'');
 
   const coverHtml = d.cover_url
-    ? `<img class="cover-img" id="cover-img" src="${d.cover_url}" alt="">`
+    ? `<img class="cover-img" id="cover-img" src="${html(d.cover_url)}" alt="Portada de ${html(d.nombre || 'la tarjeta')}">`
     : `<svg class="cover-img" id="cover-img" viewBox="0 0 430 240" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
         <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a3a40"/><stop offset="100%" stop-color="#1a1a1c"/></linearGradient></defs>
         <rect width="430" height="240" fill="url(#sky)"/>
@@ -454,9 +470,8 @@ function renderCard(d, links) {
         <rect x="350" y="60" width="60" height="180" fill="#1a1a1c"/>
        </svg>`;
 
-  const logoHtml = d.logo_url
-    ? `<div class="profile-logo"><img src="${d.logo_url}" alt="${d.nombre}"></div>`
-    : `<div class="profile-logo"><span>${ini}</span></div>`;
+  const logoHtml = `<div class="profile-logo"><span aria-hidden="true">${html(ini)}</span>${d.logo_url
+    ? `<img src="${html(d.logo_url)}" alt="${html(d.nombre)}" onerror="this.remove()">` : ''}</div>`;
 
   const certPills = certs.length > 0 ? `<div class="profile-cert">${I.shield}${certs.length} certificación${certs.length > 1 ? 'es' : ''}</div>` : '';
 
@@ -501,7 +516,7 @@ function renderCard(d, links) {
       </div>
       <div class="services-list">
         ${activeLnks.map((l, i) => `
-          <a class="svc-row-compact" href="${l.url}" target="_blank">
+          <a class="svc-row-compact" href="${html(l.url)}" target="_blank" rel="noopener noreferrer">
             <div class="svc-row-left">
               <div class="svc-row-icon">${getServiceIcon(l.url, l.label)}</div>
               <div class="svc-row-info">
@@ -529,8 +544,8 @@ function renderCard(d, links) {
           <div class="sec-title">Trabajos realizados</div>
         </div>
         <div class="cal-nav">
-          <button class="btn-icon-sq" onclick="scrollGallery(-1)">${I.left}</button>
-          <button class="btn-icon-sq dark" onclick="scrollGallery(1)">${I.right}</button>
+          <button class="btn-icon-sq" aria-label="Imagen anterior" onclick="scrollGallery(-1)">${I.left}</button>
+          <button class="btn-icon-sq dark" aria-label="Imagen siguiente" onclick="scrollGallery(1)">${I.right}</button>
         </div>
       </div>
       <div class="gallery-wrap" id="gallery">
@@ -555,7 +570,7 @@ function renderCard(d, links) {
     </div>` : '';
 
   // CALENDARIO
-  const slotsHtml = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00'].map(time => `<button type="button" class="slot" onclick="selectSlot(this)">${time}</button>`).join('');
+
   // CONTACTO ROWS
   const infoRows = [
     d.telefono ? `<div class="contact-row-mini"><div class="ci-mini">${I.phone}</div><div><div class="ci-lbl">WhatsApp</div><div class="ci-val"><a href="${waLink}">${d.telefono}</a></div></div></div>` : '',
@@ -571,7 +586,7 @@ function renderCard(d, links) {
       <div class="cover-overlay"></div>
       <div class="cover-controls">
         <a class="glass-btn" href="javascript:history.back()">${I.back}</a>
-        <a class="glass-btn" onclick="shareCard()" style="cursor:pointer">${I.share}</a>
+        <button type="button" class="glass-btn" onclick="shareCard()" aria-label="Compartir tarjeta">${I.share}</button>
       </div>
       <div class="cover-badge">
         <span class="cover-dot"></span>
@@ -589,14 +604,14 @@ function renderCard(d, links) {
           ${d.tagline ? `<div class="profile-tagline">${d.tagline}</div>` : ''}
         </div>
       </div>
-      ${(d.instagram || d.linkedin || d.facebook || d.web || extraSocialHtml) ? `
+      ${(instagram || linkedin || facebook || web || extraSocialHtml) ? `
       <div class="profile-bottom">
         <div class="profile-socials">
           ${extraSocialHtml}
-          ${d.instagram ? `<a class="psoc" href="${d.instagram}" target="_blank" aria-label="Instagram">${I.ig}</a>` : ''}
-          ${d.linkedin  ? `<a class="psoc" href="${d.linkedin}"  target="_blank" aria-label="LinkedIn">${I.li}</a>` : ''}
-          ${d.facebook  ? `<a class="psoc" href="${d.facebook}"  target="_blank" aria-label="Facebook">${I.fb}</a>` : ''}
-          ${d.web       ? `<a class="psoc outline" href="${d.web}"       target="_blank" aria-label="Sitio web">${I.globe}</a>` : ''}
+          ${instagram ? `<a class="psoc" href="${html(instagram)}" target="_blank" aria-label="Instagram">${I.ig}</a>` : ''}
+          ${linkedin  ? `<a class="psoc" href="${html(linkedin)}"  target="_blank" aria-label="LinkedIn">${I.li}</a>` : ''}
+          ${facebook  ? `<a class="psoc" href="${html(facebook)}"  target="_blank" aria-label="Facebook">${I.fb}</a>` : ''}
+          ${web       ? `<a class="psoc outline" href="${html(web)}"       target="_blank" aria-label="Sitio web">${I.globe}</a>` : ''}
         </div>
       </div>` : ''}
     </div>
@@ -669,6 +684,8 @@ function renderCard(d, links) {
       <input class="form-field" type="text" id="f-empresa" placeholder="Empresa">
       <input class="form-field" type="email" id="f-email" placeholder="Email">
       <input class="form-field" type="tel" id="f-celular" placeholder="Celular">
+      <label for="f-mensaje">Mensaje (opcional)</label>
+      <textarea class="form-field" id="f-mensaje" maxlength="1500" rows="3"></textarea>
       <button class="form-submit" onclick="submitForm('${d.id}')">Enviar mensaje</button>
     </div>` : ''}
 
@@ -691,41 +708,24 @@ function renderCard(d, links) {
         </div>
       </div>
       <div class="days-row" id="days-row"></div>
-      <div class="slots-grid" id="slots">${slotsHtml}</div>
-      <button class="btn-confirm" id="btn-reserve" onclick="confirmReserva()">
+      <div class="slots-grid" id="slots"></div>
+      <button class="btn-confirm" id="btn-reserve" type="button" disabled onclick="confirmReserva()">
         ${I.check}
         <span id="reserve-label">Elegí un día</span>
       </button>
     </div>
 
     ${d.direccion ? `
-    <!-- MAPA -->
-    <div class="section-card fade-section fade-6">
+    <div class="section-card fade-section">
       <div class="sec-header">
         <div>
           <div class="sec-eyebrow">UBICACIÓN</div>
-          <div class="sec-title">${d.direccion.split(',')[0] || 'Nuestra ubicación'}</div>
+          <div class="sec-title">${html(d.direccion)}</div>
         </div>
-        <a class="btn-icon-accent" href="https://maps.google.com/?q=${encodeURIComponent(d.direccion)}" target="_blank">${I.nav}</a>
       </div>
-      <div class="map-box">
-        <svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-          <rect width="360" height="130" fill="#e8e6e0"/>
-          <path d="M0 40 L360 40" stroke="#d4d2cd" stroke-width="5"/>
-          <path d="M0 85 L360 85" stroke="#d4d2cd" stroke-width="3"/>
-          <path d="M80 0 L80 130" stroke="#d4d2cd" stroke-width="4"/>
-          <path d="M200 0 L200 130" stroke="#d4d2cd" stroke-width="3"/>
-          <path d="M290 0 L290 130" stroke="#d4d2cd" stroke-width="4"/>
-          <path d="M80 40 Q140 60 200 85" stroke="${color}" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>
-          <circle cx="80" cy="40" r="6" fill="${color}"/>
-          <circle cx="80" cy="40" r="3" fill="#fff"/>
-          <g transform="translate(195 70)">
-            <path d="M0 0 C-8 -14 -8 -22 0 -25 C8 -22 8 -14 0 0Z" fill="#0a0a0a"/>
-            <circle cx="0" cy="-18" r="3.5" fill="#fff"/>
-          </g>
-        </svg>
-        <div class="map-pill">${I.route}<span>Ver ruta</span></div>
-      </div>
+      <a class="btn-confirm" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d.direccion)}" target="_blank" rel="noopener noreferrer">
+        ${I.route}<span>Ver ruta en Google Maps</span>
+      </a>
     </div>` : ''}
 
     ${infoRows ? `
@@ -735,11 +735,11 @@ function renderCard(d, links) {
       <div class="contact-list">${infoRows}</div>
     </div>` : ''}
 
-    ${d.about ? `
+    ${about ? `
     <!-- ABOUT -->
     <div class="section-card fade-section fade-7">
       <div class="sec-header"><div><div class="sec-eyebrow">ACERCA DE</div><div class="sec-title">${d.nombre}</div></div></div>
-      <p class="about-text-block">${d.about}</p>
+      <p class="about-text-block">${html(about)}</p>
     </div>` : ''}
 
     ${d.beneficio_codigo ? `
@@ -770,7 +770,7 @@ function renderCard(d, links) {
       </div>
     </div>` : ''}
 
-    <div class="card-footer">PRESENTAR.AR</div>
+    <div class="card-footer">PresentAR</div>
   `;
   const target = document.getElementById('card');
   if (!editorDraftMode) { target.innerHTML=cardMarkup; changeBookingMonth(0, true); return; }
@@ -803,37 +803,44 @@ function renderCard(d, links) {
 }
 
 let bookingMonth, selectedDayEl = null, selectedSlotEl = null;
-const bookingDateFormat = new Intl.DateTimeFormat("es-AR",{day:"numeric",month:"long",year:"numeric"});
+const bookingDateFormat = new Intl.DateTimeFormat('es-AR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const bookingMonthFormat = new Intl.DateTimeFormat('es-AR',{month:'long',year:'numeric',timeZone:'UTC'});
+function availableSlots(date) {
+  return PresentarCardSettings.bookingSlots(date,window._cardData?.horarios,window._bookingBlockedDates||[]);
+}
+function resetBookingSlots() {
+  selectedSlotEl = null;
+  document.getElementById('slots').replaceChildren();
+}
 function changeBookingMonth(delta, reset = false) {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const today = PresentarCardSettings.clockParts(new Date()).date;
+  const firstMonth = new Date(today.slice(0,7)+'-01T00:00:00Z');
   const current = reset || !bookingMonth ? firstMonth : bookingMonth;
-  bookingMonth = new Date(Math.max(firstMonth.getTime(),
-    new Date(current.getFullYear(),current.getMonth()+delta,1).getTime()));
-  const heading = document.getElementById('booking-month');
-  heading.textContent = bookingMonth.toLocaleDateString('es-AR',{month:'long',year:'numeric'});
-  heading.style.textTransform = 'capitalize';
-  document.getElementById('booking-prev').disabled = +bookingMonth === +firstMonth;
+  bookingMonth = new Date(Math.max(+firstMonth,Date.UTC(current.getUTCFullYear(),current.getUTCMonth()+delta,1)));
+  const monthLabel = bookingMonthFormat.format(bookingMonth);
+  document.getElementById('booking-month').textContent = monthLabel[0].toUpperCase()+monthLabel.slice(1);
+  document.getElementById('booking-prev').disabled = +bookingMonth===+firstMonth;
   const row = document.getElementById('days-row');
   row.replaceChildren();
   selectedDayEl = null;
-  selectedSlotEl = null;
-  document.querySelectorAll('.slot.selected').forEach(slot=>slot.classList.remove('selected'));
+  resetBookingSlots();
+  document.getElementById('slots').textContent='Elegí un día para ver los horarios.';
   const weekdays = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
-  for(let day=new Date(bookingMonth);day.getMonth()===bookingMonth.getMonth();day.setDate(day.getDate()+1)){
-    if(day<today || [0,6].includes(day.getDay()))continue;
+  const month = bookingMonth.getUTCMonth();
+  for(let day=new Date(bookingMonth);day.getUTCMonth()===month;day.setUTCDate(day.getUTCDate()+1)){
+    const date=PresentarCardSettings.dateKey(day);
+    if(!availableSlots(date).length) continue;
     const button=document.createElement('button');
     button.type='button';
     button.className='day-cell';
-    button.dataset.date=bookingDateFormat.format(day);
-    button.setAttribute('aria-label',button.dataset.date);
+    button.dataset.date=date;
+    button.setAttribute('aria-label',bookingDateFormat.format(day));
     button.setAttribute('aria-pressed','false');
-    button.innerHTML=`<span class="day-name">${weekdays[day.getDay()]}</span><span class="day-num">${day.getDate()}</span>`;
+    button.innerHTML=`<span class="day-name">${weekdays[day.getUTCDay()]}</span><span class="day-num">${day.getUTCDate()}</span>`;
     button.addEventListener('click',()=>selectDay(button));
     row.append(button);
   }
-  if(!row.children.length)row.textContent='No quedan días hábiles este mes. Avanzá al mes siguiente.';
+  if(!row.children.length)row.textContent='No hay turnos disponibles este mes. Avanzá al mes siguiente.';
   row.scrollLeft=0;
   updateReserveLabel();
 }
@@ -843,46 +850,50 @@ function selectDay(el) {
   el.classList.add('active');
   el.setAttribute('aria-pressed','true');
   selectedDayEl = el;
+  resetBookingSlots();
+  const slots=document.getElementById('slots');
+  for(const time of availableSlots(el.dataset.date)){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='slot';
+    button.textContent=time;
+    button.setAttribute('aria-pressed','false');
+    button.addEventListener('click',()=>selectSlot(button));
+    slots.append(button);
+  }
+  if(!slots.children.length)slots.textContent='No quedan horarios para este día.';
   updateReserveLabel();
 }
 function selectSlot(el) {
-  if (selectedSlotEl) selectedSlotEl.classList.remove('selected');
+  selectedSlotEl?.classList.remove('selected');
+  selectedSlotEl?.setAttribute('aria-pressed','false');
   el.classList.add('selected');
-  selectedSlotEl = el;
+  el.setAttribute('aria-pressed','true');
+  selectedSlotEl=el;
   updateReserveLabel();
 }
 function updateReserveLabel() {
   const label = document.getElementById('reserve-label');
   const btn = document.getElementById('btn-reserve');
-  if (selectedDayEl && selectedSlotEl) {
-    const dayName = selectedDayEl.querySelector('.day-name').textContent;
-    const dayNum = selectedDayEl.querySelector('.day-num').textContent;
-    label.textContent = `Reservar ${dayName} ${dayNum} · ${selectedSlotEl.textContent}`;
-    btn.disabled = false;
-  } else {
-    label.textContent = selectedDayEl ? 'Elegí un horario' : 'Elegí un día';
-    btn.disabled = true;
-  }
+  const ready=!!(selectedDayEl && selectedSlotEl);
+  btn.disabled=!ready;
+  label.textContent=ready ? 'Solicitar por WhatsApp · '+selectedSlotEl.textContent
+    : selectedDayEl ? 'Elegí un horario' : 'Elegí un día';
 }
-async function confirmReserva() {
-  if (!selectedDayEl || !selectedSlotEl) { showToast('Elegí día y horario'); return; }
-  const dayName = selectedDayEl.querySelector('.day-name').textContent;
-  const dayNum = selectedDayEl.querySelector('.day-num').textContent;
-  const hora = selectedSlotEl.textContent;
-  const data = window._cardData;
-  const waNum = (data?.telefono||'').replace(/\D/g,'');
-  const msg = `Hola ${data?.nombre||''}! Quisiera reservar una reunión el ${selectedDayEl.dataset.date} a las ${hora}. ¿Lo confirmamos?`;
-  if (waNum) {
-    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
-    showToast('Te llevamos a WhatsApp para confirmar');
-  } else {
-    showToast('Esta tarjeta necesita un WhatsApp para solicitar la reunión.');
+function confirmReserva() {
+  if (!selectedDayEl || !selectedSlotEl) return;
+  const {date}=selectedDayEl.dataset;
+  const hora=selectedSlotEl.textContent;
+  if(!availableSlots(date).includes(hora)){
+    selectDay(selectedDayEl);
+    showToast('Ese horario ya pasó o dejó de estar disponible.');
+    return;
   }
-}
-
-function scrollGallery(dir) {
-  const g = document.getElementById('gallery');
-  if (g) g.scrollBy({ left: dir * 170, behavior: 'smooth' });
+  const data=window._cardData;
+  const waNum=PresentarCardSettings.whatsappNumber(data?.telefono);
+  if(!waNum){showToast('Esta tarjeta necesita un WhatsApp para solicitar la reunión.');return}
+  const msg=`Hola ${data?.nombre||''}! Quisiera coordinar una reunión el ${bookingDateFormat.format(new Date(date+'T00:00:00Z'))} a las ${hora}. ¿Lo confirmamos?`;
+  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank','noopener');
 }
 
 // PARALLAX
@@ -1005,16 +1016,18 @@ async function submitForm(tarjetaId) {
   const e = document.getElementById('f-empresa').value.trim();
   const m = document.getElementById('f-email').value.trim();
   const c = document.getElementById('f-celular').value.trim();
-  if (!n || !m) { showToast('Completá nombre y email'); return; }
+  const message = document.getElementById('f-mensaje').value.trim();
+  if (!n || !m || !document.getElementById('f-email').validity.valid) { showToast('Completá tu nombre y un email válido'); return; }
   try {
-    await fetch(`${SUPABASE_URL}/rest/v1/contactos`, {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/contactos`, {
       method:'POST',
       headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json'},
-      body:JSON.stringify({tarjeta_id:tarjetaId,nombre:n,empresa:e,email:m,celular:c,estado:'new'})
+      body:JSON.stringify({tarjeta_id:tarjetaId,nombre:n,empresa:e,email:m,celular:c,estado:'new',notas:message})
     });
+    if (!response.ok) throw new Error('No se pudo guardar');
     showToast('¡Gracias ' + n + '! Te contactamos pronto.');
-    ['f-nombre','f-empresa','f-email','f-celular'].forEach(id => document.getElementById(id).value='');
-  } catch(e) { showToast('¡Gracias ' + n + '!'); }
+    ['f-nombre','f-empresa','f-email','f-celular','f-mensaje'].forEach(id => document.getElementById(id).value='');
+  } catch(e) { showToast('No pudimos enviar tus datos. Volvé a intentar.'); }
 }
 
 function saveVCard() {
