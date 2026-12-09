@@ -1080,7 +1080,9 @@ function saveVCard() {
 
 function shareCard() {
   const card = window._cardData;
-  const path = '/compartir/' + encodeURIComponent(card?.slug || slug);
+  const path = card?.alias_publico
+    ? '/t/' + encodeURIComponent(card.alias_publico)
+    : '/compartir/' + encodeURIComponent(card?.slug || slug);
   const url = new URL(path, location.origin).href;
   if (navigator.share) navigator.share({ title: card?.nombre, url });
   else {
