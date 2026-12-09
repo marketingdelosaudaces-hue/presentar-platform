@@ -1481,7 +1481,13 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overf
 </style>
 <link rel="stylesheet" href="presentar-mobile.css?v=1">
 </head>
-<body data-pm-page="index">
+<body data-pm-page="index" data-session-loading>
+<style>
+body[data-session-loading] > :not(#dashboard-session-loader):not(script):not(style){display:none!important}
+#dashboard-session-loader{min-height:100dvh;display:grid;place-items:center;padding:24px;color:#403258;background:#f7f6fa;font:600 15px system-ui}
+#dashboard-session-loader[hidden]{display:none}
+</style>
+<div id="dashboard-session-loader" role="status">Verificando tu sesión…</div>
 
 <!-- NAVBAR -->
 <nav class="nav" id="main-nav">
@@ -2845,36 +2851,46 @@ function applyPlanVisibility(session) {
 }
 
 // ── RESTAURAR SESIÓN AL CARGAR ──
-(function() {
+(async function() {
   try {
     const saved = JSON.parse(localStorage.getItem('presentar_user') || 'null');
-    if (saved && saved.email) {
-      if (String(saved.rol || '').startsWith('empresa_')) {
-        window.location.replace('empresas.html');
-        return;
-      }
-      currentUser = {email: saved.email, name: saved.nombre, role: saved.rol, plan: saved.plan, slug: saved.slug, company: saved.empresa};
-      applyPlanVisibility(saved);
-      if (saved.rol === 'admin') {
-        showPage('admin');
-      } else {
-        const slug = saved.slug || saved.email.split('@')[0];
-        document.getElementById('dash-greeting').textContent = `Hola, ${saved.nombre?.split(' ')[0] || 'Usuario'}.`;
-        document.getElementById('dash-nav-name').textContent = saved.nombre?.split(' ')[0] || '';
-        document.getElementById('dash-av').textContent = saved.nombre?.charAt(0) || '?';
-        document.getElementById('dash-url').textContent = `${window.location.origin}/tarjeta.html?slug=${slug}`;
-        document.getElementById('btn-ver-tarjeta').onclick = () => window.open(`tarjeta.html?slug=${slug}`, '_blank');
-        showPage('dashboard');
-        if (saved.plan !== 'basic' && saved.rol !== 'cliente_basic') loadDashboardData(slug);
-        else loadBasicCardData(slug);
-      }
-      const notice = sessionStorage.getItem('presentar_plan_notice');
-      if (notice) {
-        sessionStorage.removeItem('presentar_plan_notice');
-        setTimeout(() => showToast(notice), 120);
-      }
+    if (!saved?.email) throw new Error('Sesión requerida');
+    const {data:sessionData,error:sessionError}=await authClient.auth.getSession();
+    if(sessionError || !sessionData?.session) throw new Error('Sesión vencida');
+    const {data:authData,error:authError}=await authClient.auth.getUser();
+    if(authError || !authData?.user || String(authData.user.email||'').toLowerCase()!==String(saved.email).toLowerCase()){
+      throw new Error('Sesión inválida');
     }
-  } catch(e) { localStorage.removeItem('presentar_user'); }
+    if (String(saved.rol || '').startsWith('empresa_')) {
+      window.location.replace('empresas.html');
+      return;
+    }
+    currentUser = {email: saved.email, name: saved.nombre, role: saved.rol, plan: saved.plan, slug: saved.slug, company: saved.empresa};
+    applyPlanVisibility(saved);
+    if (saved.rol === 'admin') {
+      showPage('admin');
+    } else {
+      const slug = saved.slug || saved.email.split('@')[0];
+      document.getElementById('dash-greeting').textContent = `Hola, ${saved.nombre?.split(' ')[0] || 'Usuario'}.`;
+      document.getElementById('dash-nav-name').textContent = saved.nombre?.split(' ')[0] || '';
+      document.getElementById('dash-av').textContent = saved.nombre?.charAt(0) || '?';
+      document.getElementById('dash-url').textContent = `${window.location.origin}/tarjeta.html?slug=${slug}`;
+      document.getElementById('btn-ver-tarjeta').onclick = () => window.open(`tarjeta.html?slug=${slug}`, '_blank');
+      showPage('dashboard');
+      if (saved.plan !== 'basic' && saved.rol !== 'cliente_basic') loadDashboardData(slug);
+      else loadBasicCardData(slug);
+    }
+    const notice = sessionStorage.getItem('presentar_plan_notice');
+    if (notice) {
+      sessionStorage.removeItem('presentar_plan_notice');
+      setTimeout(() => showToast(notice), 120);
+    }
+    document.getElementById('dashboard-session-loader').hidden=true;
+    document.body.removeAttribute('data-session-loading');
+  } catch {
+    localStorage.removeItem('presentar_user');
+    window.location.replace('login.html');
+  }
 })();
 
 // ── CARRUSEL DOTS ──
@@ -3039,29 +3055,7 @@ function resetScanner() {
   ['sr-nombre','sr-empresa','sr-email','sr-telefono'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
 }
 </script>
-<script id="presentar-login-direct-boot">
-window.addEventListener('DOMContentLoaded', async function () {
-  try {
-    const saved = JSON.parse(localStorage.getItem('presentar_user') || 'null');
-    if (!saved || !saved.email) {
-      window.location.replace('login.html');
-      return;
-    }
-    const { data } = await authClient.auth.getSession();
-    if (!data?.session) {
-      localStorage.removeItem('presentar_user');
-      window.location.replace('login.html');
-      return;
-    }
-    if (String(saved.rol || '').startsWith('empresa_')) {
-      window.location.replace('empresas.html');
-    }
-  } catch (e) {
-    localStorage.removeItem('presentar_user');
-    window.location.replace('login.html');
-  }
-});
-</script>
+
 
 
 <script id="presentar-dashboard-metric-mirror">

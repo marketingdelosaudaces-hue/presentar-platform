@@ -522,7 +522,7 @@ button[onclick="addProject()"]:hover{
 </style>
 
 <link rel="stylesheet" href="editor-v8.css">
-<link rel="stylesheet" href="mobile-v9.css">
+<script src="/assets/presentar-card-settings.js"></script>
 <link rel="stylesheet" href="presentar-mobile.css?v=ux-20261113">
 
 <style id="editor-readable-controls">
@@ -593,6 +593,14 @@ body[data-pm-page=editor] .editor-sidebar-nav > :is(.tab,.sidebar-future){
 body[data-pm-page=editor] .nav-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 body[data-pm-page=editor] #btn-save{grid-column:1/-1}
 }
+</style><style>
+body[data-pm-page=editor] .nav-brand{white-space:nowrap}
+body[data-pm-page=editor] .nav-brand b span{font:inherit!important;color:#7549ff!important;letter-spacing:inherit!important}
+@media (min-width:680px) and (max-width:820px){
+  body[data-pm-page=editor] .nav{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between}
+  body[data-pm-page=editor] .nav-actions{display:flex!important;width:auto!important;flex-wrap:nowrap}
+  body[data-pm-page=editor] .nav-actions .nav-btn{white-space:nowrap!important}
+}
 </style></head>
 <body data-pm-page="editor">
 <svg class="editor-svg-sprite" aria-hidden="true" focusable="false">
@@ -631,7 +639,7 @@ body[data-pm-page=editor] #btn-save{grid-column:1/-1}
 
 <!-- NAV -->
 <nav class="nav">
-  <div class="nav-brand" onclick="goBack()" style="cursor:pointer" title="Volver al panel"><b>Present</b><em>AR</em><small>/ Editor</small></div>
+  <div class="nav-brand" onclick="goBack()" style="cursor:pointer" title="Volver al panel"><b>Present<span>AR</span></b><small>/ Editor</small></div>
   <div class="nav-center" id="nav-status">✏️ Editor de tarjeta</div>
   <div class="nav-actions">
     <button class="nav-btn nb-ghost" onclick="goBack()"><span class="editor-desktop-label">← Panel</span><span class="editor-phone-label">← Tarjeta</span></button>
@@ -679,9 +687,10 @@ body[data-pm-page=editor] #btn-save{grid-column:1/-1}
       <div class="section-label"><svg class="field-vector" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 3 3 5-3 3c2 3 3 4 6 6l3-3 5 3c-1 5-4 5-8 3C7 17 2 11 3 6c0-2 2-3 4-3Z"/></svg>Contacto</div>
       <div class="field-group"><label class="field-label"><svg class="field-vector" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 3 3 5-3 3c2 3 3 4 6 6l3-3 5 3c-1 5-4 5-8 3C7 17 2 11 3 6c0-2 2-3 4-3Z"/></svg>WhatsApp</label><input class="field-input" id="f-phone" placeholder="+54 291 ..." oninput="liveUpdate()"></div>
       <div class="field-group"><label class="field-label"><svg class="field-vector" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Email</label><input class="field-input" id="f-email" placeholder="tu@email.com" oninput="liveUpdate()"></div>
-      <div class="field-group"><label class="field-label"><svg class="field-vector" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Dirección</label><input class="field-input" id="f-address" placeholder="Ciudad, Provincia" oninput="liveUpdate()"></div>
+      <div class="field-group"><label class="field-label"><svg class="field-vector" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Dirección</label><input class="field-input" id="f-address" autocomplete="street-address" placeholder="Ciudad, Provincia" oninput="liveUpdate()"></div>
       <div class="field-group"><label class="field-label"><svg class="field-vector" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Sitio web</label><input class="field-input" id="f-web" placeholder="https://..." oninput="liveUpdate()"></div>
       <div class="field-group"><label class="field-label"><svg class="field-vector" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Horarios</label><input class="field-input" id="f-hours" placeholder="Lunes a Viernes 9 a 18hs" oninput="liveUpdate()"></div>
+      <div class="field-group"><label class="field-label" for="f-booking-closed">Días no laborables de la agenda</label><textarea class="field-textarea" id="f-booking-closed" placeholder="2026-12-24, 2026-12-31" oninput="liveUpdate()"></textarea><p class="field-hint">Ingresá las fechas con formato AAAA-MM-DD, separadas por comas o en líneas distintas.</p></div>
       <div class="field-group"><label class="field-label"><svg class="field-vector" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V3h12v18M16 9h4v12M2 21h20M8 7h4M8 11h4M8 15h4"/></svg>Descripción de la empresa</label><textarea class="field-textarea" id="f-about" placeholder="Contá sobre tu empresa..." oninput="liveUpdate()"></textarea></div>
       <div class="section-label"><svg class="field-vector" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg>Certificaciones</div>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap">
@@ -1050,6 +1059,10 @@ async function loadCard() {
       if (c.cover_url) { coverUrl = c.cover_url; showCoverPreview(coverUrl); }
       if (c.logo_url)  { logoUrl  = c.logo_url;  showLogoPreview(logoUrl); }
       if (c.links) { try { links = JSON.parse(c.links) || []; } catch { links = []; } }
+      if (!Array.isArray(links)) links=[];
+      const booking=links.find(link=>link.kind==='booking-settings');
+      document.getElementById('f-booking-closed').value=Array.isArray(booking?.dates)?booking.dates.join(', '):'';
+      links=links.filter(link=>link.kind!=='booking-settings');
       loadExtraSocials();
       liveUpdate();
       renderLinks();
@@ -1305,16 +1318,19 @@ function loadExtraSocials() {
   });
 }
 function linksWithExtraSocials() {
-  const result = links.filter(l => !EXTRA_SOCIALS.some(n => n.key === l.social));
+  const result = links.filter(l => !EXTRA_SOCIALS.some(n => n.key === l.social)).map(link=>{
+    const raw=String(link.url||'').trim();
+    const url=PresentarCardSettings.webUrl(raw,true);
+    if (raw && !url && raw!=='https://') throw new Error('Revisá el enlace de '+(link.label||'la tarjeta'));
+    return {...link,url};
+  });
   EXTRA_SOCIALS.forEach(n => {
     const raw = document.getElementById('f-social-' + n.key).value.trim();
     if (!raw) return;
-    let url;
-    try { url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); }
-    catch { throw new Error('Revisá el enlace de ' + n.name); }
-    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Revisá el enlace de ' + n.name);
+    const url=PresentarCardSettings.webUrl(raw);
+    if (!url) throw new Error('Revisá el enlace de ' + n.name);
     const old = links.find(l => l.social === n.key);
-    result.push({...(old || {}), id: old ? old.id : 'social-' + n.key, social:n.key, label:n.name, url:url.href, active:true});
+    result.push({...(old || {}), id: old ? old.id : 'social-' + n.key, social:n.key, label:n.name, url, active:true});
   });
   return result;
 }
@@ -1657,6 +1673,8 @@ function toggleSection(id, btn) {
 
 // ── SAVE ──
 function collectEditorCard(savedLinks) {
+  const dates=PresentarCardSettings.validDates(document.getElementById('f-booking-closed').value);
+  const cardLinks=dates.length ? [...savedLinks,{kind:'booking-settings',active:false,dates}] : savedLinks;
   return {
     nombre:    document.getElementById('f-name').value,
     cargo:     document.getElementById('f-role').value,
@@ -1674,7 +1692,7 @@ function collectEditorCard(savedLinks) {
     color:     cardColor,
     cover_url: coverUrl,
     logo_url:  logoUrl,
-    links:     JSON.stringify(savedLinks),
+    links:     JSON.stringify(cardLinks),
     certificaciones: certsList.map(c => c.name).filter(Boolean).join(', '),
     certs_json: JSON.stringify(certsList.filter(c => c.name)),
     beneficio_titulo: document.getElementById('f-ben-titulo').value,
@@ -1711,10 +1729,22 @@ async function saveAll() {
   btn.disabled = true; btn.textContent = 'Guardando...';
   showLoading('Guardando cambios…');
 
-  const draftBeingSaved = editorDraftSnapshot();
+  const [submittedCard,submittedSocials] = JSON.parse(editorDraftSnapshot());
+  const linksBeforeSave = JSON.stringify(links);
   const data = collectEditorCard(savedLinks);
 
   try {
+    const dateInput=document.getElementById('f-booking-closed').value;
+    const requestedDates=[...new Set(dateInput.split(/[\s,;]+/).filter(Boolean))];
+    if(PresentarCardSettings.validDates(dateInput).length!==requestedDates.length){
+      throw new Error('Revisá los días no laborables y usá fechas AAAA-MM-DD.');
+    }
+    for(const [field,label] of Object.entries({web:'sitio web',instagram:'Instagram',linkedin:'LinkedIn',facebook:'Facebook'})){
+      const raw=String(data[field]||'').trim();
+      const url=PresentarCardSettings.webUrl(raw);
+      if(raw&&!url) throw new Error('Revisá el enlace de '+label+'.');
+      data[field]=url;
+    }
     if (cardId) {
       // UPDATE
       const updateResponse = await fetch(`${SUPABASE_URL}/rest/v1/tarjetas?id=eq.${cardId}`, {
@@ -1743,8 +1773,13 @@ async function saveAll() {
     }
 
     hideLoading();
-    savedEditorDraft = draftBeingSaved;
-    links = savedLinks;
+    if (JSON.stringify(links)===linksBeforeSave) links = savedLinks;
+    for(const field of ['web','instagram','linkedin','facebook']){
+      const input=document.getElementById('f-'+field);
+      if(input && input.value===submittedCard[field]) input.value=data[field];
+    }
+    const savedRegularLinks=JSON.parse(data.links).filter(link=>!link.social);
+    savedEditorDraft=JSON.stringify([{...data,links:JSON.stringify(savedRegularLinks)},submittedSocials]);
     renderLinks();
     showToast('✓ Cambios guardados');
     
