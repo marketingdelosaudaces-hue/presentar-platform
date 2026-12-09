@@ -70,13 +70,22 @@ async function findCard(alias, slug) {
     limit: '1',
   });
   query.set(alias ? 'alias_publico' : 'slug', 'eq.' + (alias || slug));
-  const response = await fetch(PROJECT + '/rest/v1/tarjetas?' + query, {
-    headers: { apikey: ANON, Authorization: 'Bearer ' + ANON },
-    signal: AbortSignal.timeout(2500),
-  });
+  const headers = { apikey: ANON, Authorization: 'Bearer ' + ANON };
+  const signal = AbortSignal.timeout(3000);
+  const response = await fetch(PROJECT + '/rest/v1/tarjetas?' + query, {headers,signal});
   if (!response.ok) return null;
   const [card] = await response.json();
-  return card;
+  if(card||!alias)return card;
+  const previous=await fetch(PROJECT + '/rest/v1/rpc/presentar_resolver_alias_anterior',{
+    method:'POST', headers:{...headers,'Content-Type':'application/json'}, signal,
+    body:JSON.stringify({p_alias:alias}),
+  });
+  const oldSlug=previous.ok?await previous.json():null;
+  if(typeof oldSlug!=='string')return null;
+  query.delete('alias_publico');
+  query.set('slug','eq.'+oldSlug);
+  const current=await fetch(PROJECT+'/rest/v1/tarjetas?'+query,{headers,signal});
+  return current.ok?(await current.json())[0]:null;
 }
 
 module.exports = async (req, res) => {
