@@ -14,7 +14,25 @@
 <meta name="apple-mobile-web-app-title" id="pwa-apple-title" content="PresentAR">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
-(function(){if(location.pathname.startsWith('/t/'))return;const cardSlug=new URLSearchParams(location.search).get('slug')||decodeURIComponent(location.pathname.match(/^\/tarjetas\/([^/]+)\/inicio\.html$/)?.[1]||'')||'maf-argentina';const query=new URLSearchParams({slug:cardSlug,install:'2'});document.getElementById('pwa-manifest').href='/api/tarjeta-pwa?'+query+'&mode=manifest';document.getElementById('pwa-apple-icon').href='/api/tarjeta-pwa?'+query+'&mode=icon&size=180';document.getElementById('pwa-favicon').href='/api/tarjeta-pwa?'+query+'&mode=icon&size=192';})();
+const params = new URLSearchParams(location.search);
+const aliasRoute = location.pathname.startsWith('/t/');
+const publicAlias = location.pathname.match(/^\/t\/([a-z0-9-]{1,120})\/?$/)?.[1];
+const slug = (() => {
+  const shareSlug = location.pathname.match(/^\/compartir\/([^/]+)\/?$/)?.[1];
+  const installSlug = location.pathname.match(/^\/tarjetas\/([^/]+)\/inicio\.html$/)?.[1];
+  try {
+    if (shareSlug || installSlug) return decodeURIComponent(shareSlug || installSlug);
+  } catch {
+    return '';
+  }
+  return params.get('slug') || 'maf-argentina';
+})();
+if (!aliasRoute && slug) {
+  const query = new URLSearchParams({slug, install:'2'});
+  document.getElementById('pwa-manifest').href='/api/tarjeta-pwa?'+query+'&mode=manifest';
+  document.getElementById('pwa-apple-icon').href='/api/tarjeta-pwa?'+query+'&mode=icon&size=180';
+  document.getElementById('pwa-favicon').href='/api/tarjeta-pwa?'+query+'&mode=icon&size=192';
+}
 </script>
 
 <meta name="theme-color" content="#e8192c">
@@ -340,11 +358,7 @@ a.btn-confirm{text-decoration:none}
 <script>
 const SUPABASE_URL = 'https://eldiuxxqqxjpwjtrxqfg.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVsZGl1eHhxcXhqcHdqdHJ4cWZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1ODYwMjcsImV4cCI6MjA4OTE2MjAyN30.HX35eqm_x_Yz83gXEDZ9q8Bq9Qdwt1ZC2CgKh1NWLFA';
-const params = new URLSearchParams(window.location.search);
-const aliasRoute = location.pathname.startsWith('/t/');
-const publicAlias = location.pathname.match(/^\/t\/([a-z0-9-]{1,120})\/?$/)?.[1];
 const editorDraftMode = params.get('preview') === 'draft' && window.parent !== window;
-const slug = params.get('slug') || decodeURIComponent(location.pathname.match(/^\/tarjetas\/([^/]+)\/inicio\.html$/)?.[1]||'') || 'maf-argentina';
 
 const I = {
   back:`<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`,
@@ -1056,9 +1070,7 @@ function saveVCard() {
 
 function shareCard() {
   const card = window._cardData;
-  const path = card?.alias_publico
-    ? '/t/' + encodeURIComponent(card.alias_publico)
-    : '/tarjeta.html?' + new URLSearchParams({ slug: card?.slug || slug });
+  const path = '/compartir/' + encodeURIComponent(card?.slug || slug);
   const url = new URL(path, location.origin).href;
   if (navigator.share) navigator.share({ title: card?.nombre, url });
   else {

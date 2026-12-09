@@ -34,14 +34,15 @@ function socialImage(card) {
   return remote ? { url: remote.href, png: false } : { url: ORIGIN + '/assets/presentar-icon-512.png', png: true };
 }
 
-function socialMetadata(card) {
+function socialMetadata(card, publicLink) {
   const title = [card.nombre, card.cargo].map(value => String(value || '').trim()).filter(Boolean)
     .join(' · ').slice(0, 140) || 'PresentAR';
   const description = String(card.tagline || card.about || (card.empresa ? 'Tarjeta digital de ' + card.empresa : 'Tarjeta digital PresentAR'))
     .replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 220) || 'Tarjeta digital PresentAR';
-  const canonical = card.alias_publico
-    ? ORIGIN + '/t/' + encodeURIComponent(card.alias_publico)
-    : ORIGIN + '/tarjeta.html?' + new URLSearchParams({ slug: card.slug });
+  const preferred = card.alias_publico
+    ? '/t/' + encodeURIComponent(card.alias_publico)
+    : '/tarjeta.html?' + new URLSearchParams({ slug: card.slug });
+  const canonical = ORIGIN + (publicLink ? '/compartir/' + encodeURIComponent(card.slug) : preferred);
   const image = socialImage(card);
   return [
     '<title>' + escapeHtml(title) + '</title>',
@@ -91,7 +92,8 @@ async function findCard(alias, slug) {
 module.exports = async (req, res) => {
   if (!['GET', 'HEAD'].includes(req.method)) return res.status(405).end();
   const sharing = req.query.share === '1';
-  const alias = sharing ? req.query.alias : undefined;
+  const publicLink = sharing && req.query.publicLink === '1';
+  const alias = sharing && !publicLink ? req.query.alias : undefined;
   const slug = req.query.slug ?? (sharing ? 'maf-argentina' : undefined);
   if (alias !== undefined ? typeof alias !== 'string' || !/^[a-z0-9-]{1,120}$/.test(alias)
     : typeof slug !== 'string' || !slug || slug.length > 200 || /[\x00-\x1f/\\]/.test(slug)) {
@@ -107,7 +109,10 @@ module.exports = async (req, res) => {
   if (sharing && req.query.preview !== 'draft') {
     try {
       const card = await findCard(alias, slug);
-      if (card) template = template.replace('<title>PresentAR</title>', () => socialMetadata(card));
+      if (card) {
+        const marker = /<!-- presentar-card-meta -->[\s\S]*?<!-- \/presentar-card-meta -->/;
+        template = template.replace(marker, () => socialMetadata(card, publicLink));
+      }
     } catch {
       // The public card can still load without crawler metadata.
     }
