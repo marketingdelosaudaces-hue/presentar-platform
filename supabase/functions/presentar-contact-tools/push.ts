@@ -1,6 +1,9 @@
 import webPush from 'npm:web-push@3.6.7';
 import {validPushSubscription,PUSH_ORIGIN} from '../_shared/presentar-push.ts';
 type Db=(path:string,method?:string,body?:unknown,prefer?:string)=>Promise<any>;
+function subscriptionFilter(actor:string,card:string,endpoint:string){
+ return 'usuario_id=eq.'+encodeURIComponent(actor)+'&tarjeta_id=eq.'+encodeURIComponent(card)+'&endpoint=eq.'+encodeURIComponent(endpoint);
+}
 export async function pushConfig(db:Db){
  let row=(await db('presentar_push_config?id=eq.1&select=*'))[0];if(row)return row;
  const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
@@ -13,18 +16,29 @@ export async function handlePushAction(b:any,actor:string,card:string,db:Db,fail
  const endpoint=typeof b.endpoint==='string'?b.endpoint:'';
  if(b.action==='push_status'){
   const config=await pushConfig(db);let row=null;
-  if(endpoint&&endpoint.length<=2048)row=(await db('presentar_push_subscriptions?usuario_id=eq.'+encodeURIComponent(actor)+'&tarjeta_id=eq.'+encodeURIComponent(card)+'&endpoint=eq.'+encodeURIComponent(endpoint)+'&select=enabled,lead_minutes&limit=1'))[0];
-  return {publicKey:config.public_key,enabled:row?.enabled||false,leadMinutes:row?.lead_minutes??15};
+  if(endpoint&&endpoint.length<=2048)row=(await db('presentar_push_subscriptions?'+subscriptionFilter(actor,card,endpoint)+'&select=enabled,lead_minutes,keys&limit=1'))[0];
+  return {publicKey:config.public_key,enabled:row?.enabled||false,leadMinutes:row?.lead_minutes??15,showContactNameOnCalls:row?.keys?.showContactNameOnCalls===true};
  }
  if(b.action==='push_subscribe'){
   if(b.origin!==PUSH_ORIGIN)fail('Activá los avisos desde app.presentarstudio.com.');
   if(!validPushSubscription(b.subscription))fail('No se pudo validar este dispositivo. Volvé a activar los avisos.');
   const lead=b.leadMinutes??15;if(![0,5,15,30,60,1440].includes(lead))fail('Elegí una anticipación válida.');
+  if(b.showContactNameOnCalls!==undefined&&typeof b.showContactNameOnCalls!=='boolean')fail('Revisá la preferencia de avisos de llamada.');
+  const deviceEndpoint=b.subscription.endpoint;
+  let showContactNameOnCalls=b.showContactNameOnCalls===true;
+  if(b.showContactNameOnCalls===undefined){
+   const [previous]=await db('presentar_push_subscriptions?'+subscriptionFilter(actor,card,deviceEndpoint)+'&select=keys&limit=1');
+   showContactNameOnCalls=previous?.keys?.showContactNameOnCalls===true;
+  }
   await pushConfig(db);
-  return await db('rpc/presentar_push_register','POST',{p_actor:actor,p_card:card,p_endpoint:b.subscription.endpoint,p_keys:{p256dh:b.subscription.keys.p256dh,auth:b.subscription.keys.auth},p_lead:lead});
+  const registration=await db('rpc/presentar_push_register','POST',{
+   p_actor:actor,p_card:card,p_endpoint:deviceEndpoint,p_lead:lead,
+   p_keys:{p256dh:b.subscription.keys.p256dh,auth:b.subscription.keys.auth,showContactNameOnCalls},
+  });
+  return {...registration,showContactNameOnCalls};
  }
  if(!endpoint||endpoint.length>2048)fail('No encontramos este dispositivo.');
- const filter='usuario_id=eq.'+encodeURIComponent(actor)+'&tarjeta_id=eq.'+encodeURIComponent(card)+'&endpoint=eq.'+encodeURIComponent(endpoint);
+ const filter=subscriptionFilter(actor,card,endpoint);
  if(b.action==='push_disable'){
   await db('presentar_push_subscriptions?'+filter,'PATCH',{enabled:false,updated_at:new Date().toISOString()});return {enabled:false};
  }

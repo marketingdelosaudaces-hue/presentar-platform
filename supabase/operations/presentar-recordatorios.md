@@ -2,6 +2,8 @@
 
 La Agenda muestra las reuniones de las próximas 24 horas. Cada dispositivo puede recibir un aviso al comenzar la acción o con 5, 15, 30, 60 minutos o un día de anticipación. La configuración inicial es de 15 minutos y requiere el permiso del dispositivo. En iPhone, abrí la app desde la pantalla de inicio.
 
+En **Mi perfil → Recordatorios** podés elegir que los avisos de llamada muestren el nombre del contacto. Esta preferencia es por dispositivo y se guarda con **Guardar preferencias**.
+
 Las solicitudes enviadas por WhatsApp desde la tarjeta pública generan un recordatorio cuando se carga la reunión en Agenda.
 
 ## Publicación

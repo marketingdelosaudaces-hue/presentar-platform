@@ -10,9 +10,11 @@ export function validPushSubscription(value:any){
   return point?.length===65&&point[0]===4&&auth?.length===16;
  }catch{return false}
 }
-export function reminderPayload(job:any,now=Date.now()){
+export function reminderPayload(job:any,now=Date.now(),contactName=''){
  const labels:Record<string,string>={call:'Llamar',whatsapp:'Enviar WhatsApp',email:'Enviar email',visit:'Visitar',meeting:'Reunión',other:'Próxima acción'};
  const minutes=Math.ceil((Date.parse(job.at)-now)/60000),when=minutes>60?'En '+Math.ceil(minutes/60)+' horas':minutes>1?'En '+minutes+' minutos':minutes===1?'En un minuto':'Ahora';
+ const safeName=job.type==='call'?Array.from(contactName.replace(/[\p{Cc}\p{Bidi_Control}]/gu,' ').replace(/\s+/g,' ').trim()).slice(0,90).join(''):'';
+ const action=safeName?'Llamar a '+safeName:(labels[job.type]||'Próxima acción');
  const url=new URL('/app.html',PUSH_ORIGIN);url.searchParams.set('section','agenda');url.searchParams.set('contacto',job.contactId);url.searchParams.set('slug',job.slug);
- return {title:'PresentAR · Recordatorio',body:(labels[job.type]||'Próxima acción')+' · '+when+'. Abrí tu agenda para ver el contacto.',url:url.href,tag:'presentar-reminder-'+job.id};
+ return {title:'PresentAR · Recordatorio',body:action+' · '+when+'. Abrí tu agenda para ver el contacto.',url:url.href,tag:'presentar-reminder-'+job.id};
 }
