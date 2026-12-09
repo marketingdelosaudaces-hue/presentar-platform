@@ -11,6 +11,11 @@ export function validPushSubscription(value:any){
  }catch{return false}
 }
 export function reminderPayload(job:any,now=Date.now(),contactName=''){
+ if(job.type==='card_contact'){
+  const url=new URL('/app.html',PUSH_ORIGIN);
+  url.searchParams.set('section','contacts');url.searchParams.set('contacto',job.contactId);url.searchParams.set('slug',job.slug);
+  return {title:'PresentAR · Nuevo contacto',body:'Alguien completó el formulario de tu tarjeta. Tocá para ver la ficha.',url:url.href,tag:'presentar-contact-'+job.id};
+ }
  const labels:Record<string,string>={call:'Llamar',whatsapp:'Enviar WhatsApp',email:'Enviar email',visit:'Visitar',meeting:'Reunión',other:'Próxima acción'};
  const minutes=Math.ceil((Date.parse(job.at)-now)/60000),when=minutes>60?'En '+Math.ceil(minutes/60)+' horas':minutes>1?'En '+minutes+' minutos':minutes===1?'En un minuto':'Ahora';
  const safeName=job.type==='call'?Array.from(contactName.replace(/[\p{Cc}\p{Bidi_Control}]/gu,' ').replace(/\s+/g,' ').trim()).slice(0,90).join(''):'';
