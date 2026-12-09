@@ -40,7 +40,7 @@
   ],
   "functions": {
     "api/tarjeta-inicio.js": {
-      "includeFiles": "tarjeta.html"
+      "includeFiles": "templates/tarjeta.html"
     }
   }
 }

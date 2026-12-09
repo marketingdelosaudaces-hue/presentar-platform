@@ -5,7 +5,7 @@ const { createHash } = require('node:crypto');
 const PROJECT = 'https://eldiuxxqqxjpwjtrxqfg.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVsZGl1eHhxcXhqcHdqdHJ4cWZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1ODYwMjcsImV4cCI6MjA4OTE2MjAyN30.HX35eqm_x_Yz83gXEDZ9q8Bq9Qdwt1ZC2CgKh1NWLFA';
 const ORIGIN = 'https://app.presentarstudio.com';
-const TEMPLATE = path.join(process.cwd(), 'tarjeta.html');
+const TEMPLATE = path.join(process.cwd(), 'templates', 'tarjeta.html');
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character =>
