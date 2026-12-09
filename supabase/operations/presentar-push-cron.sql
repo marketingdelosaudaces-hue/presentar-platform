@@ -14,6 +14,10 @@ begin
   and not exists(select 1 from public.presentar_push_deliveries d where d.subscription_id=s.id and d.contacto_id=a.contacto_id
    and d.action_at=(a.next_action->>'at')::timestamptz and d.action_type=a.next_action->>'type'
    and (d.state in ('sent','failed') or (d.state in ('pending','sending') and d.lease_until>now())))
+ ) and not exists(
+  select 1 from public.presentar_push_deliveries d
+  where d.action_type='card_contact' and d.state in ('pending','sending')
+    and (d.lease_until is null or d.lease_until<=now())
  ) then return null; end if;
  select net.http_post(
   url:='https://eldiuxxqqxjpwjtrxqfg.supabase.co/functions/v1/presentar-push-reminders',

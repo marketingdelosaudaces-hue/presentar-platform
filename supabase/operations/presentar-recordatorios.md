@@ -6,6 +6,8 @@ En **Mi perfil → Recordatorios** podés elegir que los avisos de llamada muest
 
 Las solicitudes enviadas por WhatsApp desde la tarjeta pública generan un recordatorio cuando se carga la reunión en Agenda.
 
+El titular puede activar **Avisar cuando alguien complete el formulario de mi tarjeta** en Mi perfil → Recordatorios. La preferencia es por dispositivo. Los avisos de formulario abren la ficha y omiten los datos del contacto en el texto de la notificación.
+
 ## Publicación
 
 1. Aplicá la migración de avisos de esta actualización en el proyecto de Supabase de PresentAR. Usa las tablas que ya existen para Contactos y Agenda.

@@ -29,7 +29,8 @@ Deno.serve(async req=>{
    try{
     const contactName=await nameForCallReminder(job);
     const now=Date.now();
-    const ttl=Math.max(0,Math.min(86400,Math.floor((Date.parse(job.at)+300000-now)/1000)));
+    const lifetime=job.type==='card_contact'?900000:300000;
+    const ttl=Math.max(0,Math.min(86400,Math.floor((Date.parse(job.at)+lifetime-now)/1000)));
     const result=await webPush.sendNotification(job.subscription,JSON.stringify(reminderPayload(job,now,contactName)),{TTL:ttl,urgency:'normal',timeout:8000,vapidDetails:{subject:PUSH_ORIGIN,publicKey:config.public_key,privateKey:config.private_key}});
     code=result.statusCode;await db('presentar_push_deliveries?'+jobFilter,'PATCH',{state:'sent',sent_at:new Date().toISOString(),last_status:code,lease_until:null,lease_token:null});counts.accepted++;
    }catch(error:any){
