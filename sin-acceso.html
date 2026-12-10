@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sin acceso · PresentAR Empresas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#11131b;--ink-2:#3d4457;--muted:#5d6578;--canvas:#f7f7fa;--line:#e7e8ee;--purple:#7658f6;--purple-soft:#f1edff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--canvas);display:flex;flex-direction:column;align-items:center;gap:56px;padding:40px 20px}
+.logo{align-self:stretch;max-width:1200px;width:100%;margin:0 auto;display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo b{color:var(--purple)}
+.card{width:100%;max-width:560px;padding:40px 32px;border-radius:28px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.icon{width:72px;height:72px;border-radius:22px;background:var(--purple-soft);display:grid;place-items:center}
+h1{margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+p{margin:0;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:6px}
+.btn{min-height:46px;padding:0 22px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;border:1.5px solid var(--ink)}
+.btn-dark{background:var(--ink);color:#fff}.btn-outline{background:#fff;color:var(--ink)}
+small{font-size:13px;color:var(--muted)}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+</style>
+</head>
+<body>
+<a class="logo" href="app.html"><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><path d="M2 2l7 7-7 7M13 2l7 7-7 7M24 2l7 7-7 7" fill="none" stroke="#a8d400" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Present<b>AR</b></span></a>
+<main class="card">
+  <div class="icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7658f6" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+  <h1>Este panel es para la gerencia de tu empresa.</h1>
+  <p>Tu cuenta tiene una sesión abierta. Para consultar este panel necesitás un acceso de gerencia activo en tu organización.</p>
+  <div class="actions">
+    <a class="btn btn-dark" href="app.html">Ir a mi espacio</a>
+  </div>
+  <small>¿Deberías tener acceso? Pedíselo a quien administra PresentAR en tu empresa.</small>
+</main>
+
+</body>
+</html>
