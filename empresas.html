@@ -936,6 +936,92 @@ td{
 </style>
 
 <link rel="stylesheet" href="empresas-v9.css">
+<style>
+#dashboard {
+    --summary-purple:#6948ed;
+    --summary-muted:#626b7d;
+    --summary-line:#e7e8ee;
+    --summary-ink:#161923;
+}
+#dashboard [hidden]{display:none!important}
+#dashboard .summary-header{gap:16px;margin-bottom:23px!important}
+#dashboard .summary-header h1{margin:0 0 7px!important;font-weight:850!important}
+#dashboard .summary-header p{font-size:14px;color:var(--summary-muted)!important}
+#dashboard .summary-export{background:var(--summary-purple);color:#fff;min-height:44px;border-radius:999px}
+#dashboard button:disabled,#dashboard input:disabled{cursor:default;opacity:.55}
+#dashboard :is(button,input):focus-visible{outline:2px solid var(--summary-purple);outline-offset:3px}
+#dashboard .summary-filter{gap:12px;margin-bottom:8px!important}
+#dashboard .summary-filter .period-buttons{gap:4px}
+#dashboard .summary-filter .period-btn{font-size:12px!important;white-space:nowrap}
+#dashboard .custom-dates{flex-wrap:wrap;gap:8px;align-items:flex-end}
+#dashboard .custom-dates label{display:grid;gap:4px;font-size:11px;font-weight:700;color:var(--summary-muted)}
+#dashboard .custom-dates .btn{min-height:42px;padding-inline:13px;white-space:nowrap}
+#dashboard .summary-range{margin:11px 2px 15px;font-size:12px;color:var(--summary-muted)}
+#dashboard .summary-status{margin:12px 0;padding:12px 14px;background:#f1edff;border-radius:12px;color:#4d368e;font-size:13px}
+#dashboard #dashboardRetry{margin-bottom:12px}
+#dashboard .summary-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-bottom:18px!important}
+#dashboard .summary-kpis .kpi{background:#fff;border-radius:21px!important;min-height:139px!important}
+#dashboard .summary-kpis .kpi-label{margin:0;line-height:1.25}
+#dashboard .summary-kpis .kpi-value{font-size:clamp(30px,3.8vw,43px)!important;margin:11px 0 8px}
+#dashboard .summary-kpis .summary-kpi-dark{background:var(--summary-ink);border-color:var(--summary-ink)!important}
+#dashboard .summary-kpis .summary-kpi-dark :is(.kpi-value,.kpi-label){color:#fff!important}
+#dashboard .summary-kpi-dark .summary-note{color:#d9dfec}
+#dashboard .summary-kpis .summary-kpi-lime{background:#c8ff18;border-color:#c8ff18!important}
+#dashboard .summary-kpi-lime .kpi-label,#dashboard .summary-kpi-lime .summary-note{color:#283100!important}
+#dashboard .summary-note{margin:0;font-size:12px;line-height:1.5;color:var(--summary-muted)}
+#dashboard .summary-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:18px}
+#dashboard .summary-grid .panel{min-width:0;overflow:visible;border-radius:21px!important}
+#dashboard .summary-grid .panel h2{margin:0 0 14px!important}
+#dashboard .summary-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+#dashboard .summary-grid .summary-panel-head h2{margin:0!important}
+#dashboard .summary-origins{grid-column:1/-1}
+#dashboard .summary-origin-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+#dashboard .summary-origin-row{display:flex;justify-content:space-between;gap:10px;padding:13px;border-radius:12px;background:#f6f5fa;font-size:13px}
+#dashboard .summary-link{background:none;border:0;border-radius:8px;padding:7px;color:#4f36c4;font:750 13px "DM Sans",sans-serif;cursor:pointer}
+#dashboard .summary-link:hover{background:#f1edff}
+#dashboard .summary-empty{color:var(--summary-muted);font-size:13px;line-height:1.4;border-radius:13px;padding:15px;margin:0;background:#f7f7fa}
+#dashboard .summary-chart:not(:has(.summary-empty)){display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;--chart-height:174px}
+#dashboard .summary-chart-scale{height:var(--chart-height);display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--summary-muted);text-align:right}
+#dashboard .summary-chart-scroll{overflow-x:auto;min-width:0}
+#dashboard .summary-chart-bars{display:grid;grid-template-columns:repeat(var(--chart-count),minmax(0,1fr));gap:3px;min-width:var(--chart-min)}
+#dashboard .summary-chart-cell{display:grid;grid-template-rows:var(--chart-height) 28px;min-width:0;position:relative}
+#dashboard .summary-chart-slot{display:flex;align-items:flex-end;background:linear-gradient(to top,var(--summary-line) 1px,transparent 1px)}
+#dashboard .summary-chart-bar{width:100%;height:var(--bar-height);border-radius:4px 4px 0 0;background:#8a70fa}
+#dashboard .summary-chart-bar:hover{background:var(--summary-purple)}
+#dashboard .summary-chart-label{font-size:10px;color:var(--summary-muted);white-space:nowrap;margin-top:8px;z-index:1}
+#dashboard .summary-chart-cell:last-child .summary-chart-label{position:absolute;bottom:6px;right:0}
+#dashboard .summary-funnel{display:grid;gap:14px}
+#dashboard .summary-stage{display:grid;gap:7px}
+#dashboard .summary-stage-label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+#dashboard .summary-stage-label span{font-weight:650}
+#dashboard .summary-track{height:8px;border-radius:999px;background:#eeecf6;overflow:hidden}
+#dashboard .summary-track span{display:block;height:100%;border-radius:999px;background:#987ff9}
+#dashboard .summary-stage:first-child .summary-track span{background:var(--summary-ink)}
+#dashboard .summary-stage:nth-child(2) .summary-track span{background:#8abb00}
+#dashboard .summary-ratio{padding:11px 12px;background:#f1edff;border-radius:11px;color:#4c35a2;font-size:12px;font-weight:700;margin:0}
+#dashboard .summary-table-scroll{overflow-x:auto}
+#dashboard .summary-table{width:100%;min-width:410px}
+#dashboard .summary-table :is(th,td):not(:first-child){text-align:right;white-space:nowrap}
+#dashboard .summary-recent{list-style:none;padding:0;margin:0;display:grid;gap:0}
+#dashboard .summary-recent li{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid #f0f0f5;min-width:0}
+#dashboard .summary-recent li:last-child{border-bottom:0}
+#dashboard .summary-recent-name{display:block;font-size:13px;overflow-wrap:anywhere}
+#dashboard .summary-recent .status{flex-shrink:0;white-space:nowrap}
+@media(max-width:1130px) {
+    #dashboard .summary-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    #dashboard .summary-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+}
+@media(max-width:740px) {
+    #dashboard .summary-grid{grid-template-columns:minmax(0,1fr)}
+    #dashboard .summary-grid .panel{padding:17px!important}
+    #dashboard .summary-kpis{gap:9px!important}
+    #dashboard .summary-kpis .kpi{padding:13px!important}
+    #dashboard .summary-filter .custom-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #dashboard .summary-filter .custom-dates input{width:100%;min-width:0}
+    #dashboard .summary-filter .custom-dates .btn{justify-self:start}
+}
+</style>
+
 
 </head>
 
@@ -969,7 +1055,7 @@ td{
     <div class="menu">
 
         <button class="active" data-page="dashboard">
-            <svg class="company-nav-icon" aria-hidden="true"><use href="#company-icon-dashboard"></use></svg><span>Dashboard</span>
+            <svg class="company-nav-icon" aria-hidden="true"><use href="#company-icon-dashboard"></use></svg><span>Resumen</span>
         </button>
 
         <button data-page="equipo">
@@ -1011,16 +1097,10 @@ td{
         </small>
 
         <strong>
-            Team
+            Plan de la empresa
         </strong>
 
-        <div class="plan-users">
-            2 / 10 miembros
-        </div>
-
-        <div class="plan-progress">
-            <div></div>
-        </div>
+        <div class="plan-users" id="companyMemberCount"></div>
 
         <button onclick="futureFeature()">
             Gestionar plan
@@ -1037,11 +1117,11 @@ td{
     <div class="company">
 
         <strong id="companyName">
-            PresentAR Studio
+            PresentAR Empresas
         </strong>
 
         <small>
-            Conectando personas. Generando oportunidades.
+            Panel de gerencia
         </small>
 
     </div>
@@ -1058,242 +1138,100 @@ td{
 
 </div>
 
-<!-- DASHBOARD -->
+<!-- RESUMEN -->
 
-<section class="view active" id="dashboard">
-
-<div class="page-header">
-
-    <div>
-
-        <div class="kicker">
-            PRESENTAR · PANEL GERENCIAL
+<section class="view active" id="dashboard" aria-labelledby="dashboardTitle">
+    <header class="page-header summary-header">
+        <div>
+            <h1 id="dashboardTitle">Hola, <span id="userName">equipo</span>.</h1>
+            <p>Actividad comercial de tu equipo en el período seleccionado.</p>
         </div>
+        <button class="btn summary-export" id="dashboardExport" type="button" disabled>Descargar reporte CSV</button>
+    </header>
 
-        <h1>
-            Hola, <span id="userName">Lucas</span> 👋
-        </h1>
-
-        <p>
-            Acá tenés un resumen del rendimiento de tu equipo.
-        </p>
-
-    </div>
-
-    <button class="btn btn-black">
-        ↓ Exportar reporte
-    </button>
-
-</div>
-<div class="presentar-banner">
-
-    <div class="banner-kicker">
-        PRESENTAR STUDIO · EMPRESAS
-    </div>
-
-    <h2>
-        Cada contacto <span>cuenta.</span>
-    </h2>
-
-    <p>
-        Centralizá el rendimiento de tu equipo,
-        medí cada interacción y convertí contactos
-        en nuevas oportunidades comerciales.
-    </p>
-
-    <div class="demo-badge">
-        DATOS DEL EQUIPO · EN TIEMPO REAL
-    </div>
-
-</div>
-
-
-<div class="dashboard-filter">
-
-    <div class="period-buttons">
-
-        <button
-            class="period-btn"
-            data-period="7"
-            onclick="changePeriod(7)"
-        >
-            7 días
-        </button>
-
-        <button
-            class="period-btn active"
-            data-period="30"
-            onclick="changePeriod(30)"
-        >
-            30 días
-        </button>
-
-        <button
-            class="period-btn"
-            data-period="90"
-            onclick="changePeriod(90)"
-        >
-            90 días
-        </button>
-
-    </div>
-
-
-    <div class="custom-dates">
-
-        <span class="kicker">
-            PERSONALIZADO
-        </span>
-
-        <input
-            type="date"
-            id="dateFrom"
-        >
-
-        <input
-            type="date"
-            id="dateTo"
-        >
-
-        <button
-            class="btn btn-black"
-            onclick="customPeriod()"
-        >
-            Aplicar
-        </button>
-
-    </div>
-
-</div>
-<p id="companyLoadStatus" role="status">Cargando datos de la empresa…</p>
-<div class="kpis">
-
-    <div class="kpi">
-
-        <div class="kpi-label">
-            Interacciones
+    <div class="dashboard-filter summary-filter">
+        <div class="period-buttons" role="group" aria-label="Período">
+            <button class="period-btn" type="button" data-period="7" aria-pressed="false" disabled>7 días</button>
+            <button class="period-btn active" type="button" data-period="30" aria-pressed="true" disabled>30 días</button>
+            <button class="period-btn" type="button" data-period="90" aria-pressed="false" disabled>90 días</button>
         </div>
+        <form class="custom-dates" id="dashboardCustomPeriod">
+            <label for="dateFrom">Desde <input type="date" id="dateFrom" required disabled></label>
+            <label for="dateTo">Hasta <input type="date" id="dateTo" required disabled></label>
+            <button class="btn btn-black" id="dashboardApplyDates" type="submit" disabled>Aplicar</button>
+        </form>
+    </div>
+    <p class="summary-range" id="dashboardRange" role="status" hidden></p>
+    <div class="summary-status" id="companyLoadStatus" role="status">Cargando datos de la empresa…</div>
+    <button class="btn summary-link" id="dashboardRetry" type="button" hidden>Volver a intentar</button>
 
-        <strong class="kpi-value">—</strong>
-
+    <div class="kpis summary-kpis" aria-label="Indicadores del período">
+        <section class="kpi summary-kpi-dark">
+            <h2 class="kpi-label">Visitas a tarjetas</h2>
+            <strong class="kpi-value" id="summaryVisits">—</strong>
+            <p class="summary-note" id="summaryVisitsTrend">Comparación con el período anterior.</p>
+        </section>
+        <section class="kpi">
+            <h2 class="kpi-label">Descargas de contacto</h2>
+            <strong class="kpi-value" id="summarySaved">—</strong>
+            <p class="summary-note">Descargas de vCard registradas.</p>
+        </section>
+        <section class="kpi summary-kpi-lime">
+            <h2 class="kpi-label">Leads del formulario</h2>
+            <strong class="kpi-value" id="summaryLeads">—</strong>
+            <p class="summary-note">Contactos recibidos por las tarjetas.</p>
+        </section>
+        <section class="kpi">
+            <h2 class="kpi-label">Oportunidades</h2>
+            <strong class="kpi-value" id="summaryOpportunities">—</strong>
+            <p class="summary-note">Leads en estado Oportunidad.</p>
+        </section>
     </div>
 
-    <div class="kpi">
+    <div class="summary-grid">
+        <section class="panel" aria-labelledby="summaryChartTitle">
+            <header class="summary-panel-head">
+                <div>
+                    <h2 id="summaryChartTitle">Visitas por día</h2>
+                    <p class="summary-note" id="summaryChartDetail" hidden></p>
+                </div>
+            </header>
+            <div id="summaryChart" class="summary-chart"><p class="summary-empty">Cargando visitas…</p></div>
+        </section>
 
-        <div class="kpi-label">
-            Contactos guardados
-        </div>
+        <section class="panel" aria-labelledby="summaryFunnelTitle">
+            <h2 id="summaryFunnelTitle">Embudo del período</h2>
+            <div id="summaryFunnel" class="summary-funnel"><p class="summary-empty">Cargando el embudo…</p></div>
+        </section>
 
-        <strong class="kpi-value">—</strong>
+        <section class="panel" aria-labelledby="summaryTeamTitle">
+            <header class="summary-panel-head">
+                <h2 id="summaryTeamTitle">Rendimiento del equipo</h2>
+                <button class="summary-link" type="button" id="summaryOpenTeam">Ver equipo <span aria-hidden="true">→</span></button>
+            </header>
+            <div class="summary-table-scroll">
+                <table class="summary-table">
+                    <thead>
+                        <tr><th scope="col">Integrante</th><th scope="col">Visitas</th><th scope="col">Descargas</th><th scope="col">Leads</th></tr>
+                    </thead>
+                    <tbody id="dashboardTeam"><tr><td colspan="4">Cargando equipo…</td></tr></tbody>
+                </table>
+            </div>
+        </section>
 
+        <section class="panel" aria-labelledby="summaryRecentTitle">
+            <header class="summary-panel-head">
+                <h2 id="summaryRecentTitle">Últimos leads</h2>
+                <button class="summary-link" type="button" id="summaryOpenLeads">Ir a Leads <span aria-hidden="true">→</span></button>
+            </header>
+            <div id="dashboardLeads"><p class="summary-empty">Cargando leads…</p></div>
+        </section>
+
+        <section class="panel summary-origins" aria-labelledby="summaryOriginsTitle">
+            <h2 id="summaryOriginsTitle">Visitas por origen</h2>
+            <div id="visitSources"><p class="summary-empty">Cargando orígenes…</p></div>
+        </section>
     </div>
-
-    <div class="kpi">
-
-        <div class="kpi-label">
-            Leads generados
-        </div>
-
-        <strong class="kpi-value">—</strong>
-
-    </div>
-
-    <div class="kpi">
-
-        <div class="kpi-label">
-            Oportunidades
-        </div>
-
-        <strong class="kpi-value">—</strong>
-
-    </div>
-
-</div>
-
-<div class="dashboard-grid">
-
-<div class="panel">
-
-    <div class="kicker">
-        RENDIMIENTO
-    </div>
-
-    <h2>
-        Actividad en el tiempo
-    </h2>
-
-    <div class="chart" aria-label="Actividad del período">
-
-                <div style="height:0%"></div>
-        <div style="height:0%"></div>
-        <div style="height:0%"></div>
-        <div style="height:0%"></div>
-        <div style="height:0%"></div>
-        <div style="height:0%"></div>
-        <div style="height:0%"></div>
-        <div style="height:0%"></div>
-</div>
-
-</div>
-
-<div class="panel">
-
-    <div class="kicker">
-        ORIGEN
-    </div>
-
-    <h2>
-        Visitas por origen
-    </h2>
-
-    <div id="visitSources"><p>Cargando visitas…</p></div>
-</div>
-
-</div>
-
-<div class="bottom-grid">
-
-<div class="panel">
-
-<h2>
-    Rendimiento del equipo
-</h2>
-
-<table>
-
-<thead>
-
-<tr>
-<th>Miembro</th>
-<th>Visitas</th>
-<th>Guardados</th>
-<th>Leads</th>
-</tr>
-
-</thead>
-
-<tbody id="dashboardTeam"></tbody>
-
-</table>
-
-</div>
-
-<div class="panel">
-
-<h2>
-    Últimos leads
-</h2>
-
-<table>
-
-<tbody id="dashboardLeads"></tbody>
-
-</table>
-
-</div>
-
-</div>
-
 </section>
 
 <!-- EQUIPO -->
@@ -1591,7 +1529,6 @@ function companyHeaders(){
 
 let team = [];
 let leads = [];
-let periodData = {};
 
 /* =========================================
    AVATARES
@@ -2348,92 +2285,6 @@ function exportMemberContacts(){
 
 
 /* =========================================
-   DASHBOARD · EQUIPO
-========================================= */
-
-function renderDashboardTeam(){
-
-    document
-    .getElementById(
-        "dashboardTeam"
-    )
-    .innerHTML =
-
-        team
-
-        .slice(0,4)
-
-        .map(member=>`
-
-            <tr>
-
-
-                <td>
-
-                    <div
-                        class="member-profile"
-                    >
-
-                        ${avatarHTML(member)}
-
-                        <div
-                            class="member-data"
-                        >
-
-                            <strong>
-
-                                ${escapeHTML(member.name)}
-
-                            </strong>
-
-                            <small>
-
-                                ${escapeHTML(member.role)}
-
-                            </small>
-
-                        </div>
-
-                    </div>
-
-                </td>
-
-
-                <td>
-
-                    ${member.visits}
-
-                </td>
-
-
-                <td>
-
-                    ${member.saved}
-
-                </td>
-
-
-                <td>
-
-                    <strong>
-
-                        ${member.leads}
-
-                    </strong>
-
-                </td>
-
-
-            </tr>
-
-        `)
-
-        .join("");
-
-}
-
-
-/* =========================================
    LEADS
 ========================================= */
 
@@ -2543,255 +2394,6 @@ function renderLeads(){
         `)
 
         .join("");
-
-
-    document
-    .getElementById(
-        "dashboardLeads"
-    )
-    .innerHTML =
-
-        leads
-
-        .map(lead=>`
-
-            <tr>
-
-
-                <td>
-
-                    <strong>
-
-                        ${escapeHTML(lead.name)}
-
-                    </strong>
-
-                    <br>
-
-                    <small>
-
-                        ${escapeHTML(lead.company)}
-
-                    </small>
-
-
-                    <div
-                        class="owner-profile"
-                        style="
-                            margin-top:7px
-                        "
-                    >
-
-                        ${ownerAvatar(
-                            lead.owner
-                        )}
-
-                        <span
-                            style="
-                                font-size:10px;
-                                color:#777
-                            "
-                        >
-
-                            ${escapeHTML(lead.owner)}
-
-                        </span>
-
-                    </div>
-
-                </td>
-
-
-                <td>
-
-                    <span
-                        class="
-                            status
-                            ${statusClass(
-                                lead.status
-                            )}
-                        "
-                    >
-
-                        ${escapeHTML(lead.status)}
-
-                    </span>
-
-                </td>
-
-
-            </tr>
-
-        `)
-
-        .join("");
-
-}
-
-
-/* =========================================
-   FILTRO PERÍODO
-========================================= */
-
-function changePeriod(days){
-
-    document
-    .querySelectorAll(
-        ".period-btn"
-    )
-    .forEach(button=>{
-
-        button.classList.remove(
-            "active"
-        );
-
-    });
-
-
-    const selected =
-
-        document
-        .querySelector(
-            `[data-period="${days}"]`
-        );
-
-
-    if(selected){
-
-        selected
-        .classList
-        .add(
-            "active"
-        );
-
-    }
-
-
-    const data =
-        periodData[days];
-
-
-    if(!data)
-        return;
-
-
-    const values =
-
-        document
-        .querySelectorAll(
-            "#dashboard .kpi-value"
-        );
-
-
-    values
-    .forEach(
-        (element,index)=>{
-
-            element.textContent =
-
-                data.kpis[index]
-
-                .toLocaleString(
-                    "es-AR"
-                );
-
-        }
-    );
-
-
-    const bars =
-
-        document
-        .querySelectorAll(
-            "#dashboard .chart div"
-        );
-
-
-    const peak = Math.max(1,...data.bars);
-    bars.forEach((bar,index)=>{
-        const count = data.bars[index];
-        bar.style.height = Math.round(count*100/peak)+'%';
-        bar.title = count===1?'1 interacción':numberFormat.format(count)+' interacciones';
-    });
-    renderPeriodBreakdowns(data);
-}
-
-
-/* =========================================
-   FECHA PERSONALIZADA
-========================================= */
-
-function customPeriod(){
-    if(!periodData[30]) return;
-
-    const from =
-
-        document
-        .getElementById(
-            "dateFrom"
-        )
-        .value;
-
-
-    const to =
-
-        document
-        .getElementById(
-            "dateTo"
-        )
-        .value;
-
-
-    if(
-        !from
-        ||
-        !to
-    ){
-
-        alert(
-            "Seleccioná una fecha desde y hasta."
-        );
-
-        return;
-
-    }
-
-
-    if(
-        new Date(from)
-        >
-        new Date(to)
-    ){
-
-        alert(
-            "La fecha inicial no puede ser posterior a la fecha final."
-        );
-
-        return;
-
-    }
-
-
-    document
-    .querySelectorAll(
-        ".period-btn"
-    )
-    .forEach(button=>{
-
-        button
-        .classList
-        .remove(
-            "active"
-        );
-
-    });
-
-
-    const start = new Date(`${from}T00:00:00`);
-    const end = new Date(`${to}T23:59:59.999`);
-    periodData.custom = buildRangeData(companyVisits,companyContacts,start.getTime(),end.getTime());
-    changePeriod("custom");
-
 }
 
 
@@ -2913,112 +2515,24 @@ function exportLeads(){
 ========================================= */
 
 function exportReport(){
-
+    if(!dashboardPeriod) return;
+    const data = dashboardPeriod;
     const report = [
-
-        [
-            "Métrica",
-            "Valor"
-        ],
-
-        [
-            "Interacciones",
-            document
-            .querySelectorAll(
-                ".kpi-value"
-            )[0]
-            .textContent
-        ],
-
-        [
-            "Contactos guardados",
-            document
-            .querySelectorAll(
-                ".kpi-value"
-            )[1]
-            .textContent
-        ],
-
-        [
-            "Leads generados",
-            document
-            .querySelectorAll(
-                ".kpi-value"
-            )[2]
-            .textContent
-        ],
-
-        [
-            "Oportunidades",
-            document
-            .querySelectorAll(
-                ".kpi-value"
-            )[3]
-            .textContent
-        ]
-
+        ['Métrica','Valor'],
+        ['Período',rangeFormat.formatRange(new Date(data.start),new Date(data.end))],
+        ['Visitas a tarjetas',data.opened],
+        ['Descargas de contacto',data.saved],
+        ['Leads del formulario',data.leadIds.size],
+        ['Oportunidades',data.opportunities],
+        ...Object.entries(data.sources).map(([type,count])=>['Visitas por '+visitSourceLabels[type],count])
     ];
-
-
-    const csv =
-
-        report
-
-        .map(
-            row=>
-
-                row
-                .map(
-                    value=>
-                    `"${value}"`
-                )
-                .join(";")
-
-        )
-
-        .join("\\n");
-
-
-    const blob =
-
-        new Blob(
-
-            [
-                "\\ufeff"
-                +
-                csv
-            ],
-
-            {
-                type:
-                "text/csv;charset=utf-8;"
-            }
-
-        );
-
-
-    const link =
-
-        document
-        .createElement(
-            "a"
-        );
-
-
-    link.href =
-
-        URL.createObjectURL(
-            blob
-        );
-
-
-    link.download =
-
-        "PresentAR-Reporte.csv";
-
-
+    const csv = '\ufeff'+report.map(row=>row.map(csvCell).join(';')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'PresentAR-Reporte.csv';
     link.click();
-
+    setTimeout(()=>URL.revokeObjectURL(url),0);
 }
 
 
@@ -3093,28 +2607,6 @@ document.addEventListener("keydown",event=>{
 });
 
 
-/* BOTÓN REPORTE */
-
-const reportButton =
-
-    document
-    .querySelector(
-        "#dashboard .page-header .btn-black"
-    );
-
-
-if(reportButton){
-
-    reportButton.onclick =
-        exportReport;
-
-}
-
-
-/* =========================================
-   INICIO
-========================================= */
-
 function normalizeCompanyStatus(value){
     const status = String(value || 'new').toLowerCase();
     if(status === 'new' || status === 'nuevo') return 'Nuevo';
@@ -3125,60 +2617,247 @@ function normalizeCompanyStatus(value){
     return 'Nuevo';
 }
 
-const visitSourceLabels = {nfc:'NFC',qr:'QR',web:'Web',other:'Otros'};
+const visitSourceLabels = {nfc:'NFC',qr:'QR',web:'Enlace web',other:'Otros'};
 const companyStatuses = ['Nuevo','Contactado','Oportunidad','Vendido','No interesado'];
 const numberFormat = new Intl.NumberFormat('es-AR');
-
-function buildPeriodData(visits,contacts){
-    const now = Date.now();
-    return Object.fromEntries([7,30,90].map(days =>
-        [days,buildRangeData(visits,contacts,now-days*86400000,now)]
-    ));
-}
-
-function buildRangeData(visits,contacts,start,end){
-    const inRange = item => {
-        const time = new Date(item.created_at).getTime();
-        return time >= start && time <= end;
-    };
-    const filteredVisits = visits.filter(inRange);
-    const filteredContacts = contacts.filter(inRange);
-    const sources = {nfc:0,qr:0,web:0,other:0};
-    const statuses = Object.fromEntries(companyStatuses.map(status=>[status,0]));
-    const bars = Array(8).fill(0);
-    const duration = Math.max(1,end-start);
-    let saved = 0;
-    for(const visit of filteredVisits){
-        const type = String(visit.tipo || '').trim().toLowerCase();
-        const bucket = Math.min(7,Math.floor((new Date(visit.created_at).getTime()-start)/(duration/8)));
-        bars[bucket]++;
-        if(/guardar|vcard|save/.test(type)) saved++;
-        else sources[Object.hasOwn(sources,type)?type:'other']++;
-    }
-    for(const contact of filteredContacts) statuses[normalizeCompanyStatus(contact.estado)]++;
-    return {
-        kpis:[filteredVisits.length,saved,filteredContacts.length,statuses.Oportunidad],
-        bars,
-        sources,
-        statuses
-    };
-}
-
-function renderPeriodBreakdowns(data){
-    const row = (label,value) => '<div class="source"><span>'+label+'</span><strong>'+value+'</strong></div>';
-    const sources = Object.entries(data.sources).filter(([,count])=>count>0);
-    const total = sources.reduce((sum,[,count])=>sum+count,0);
-    document.getElementById('visitSources').innerHTML = sources.length
-        ? sources.map(([type,count])=>row(visitSourceLabels[type],numberFormat.format(count)+' · '+Math.round(count*100/total)+'%')).join('')
-        : '<p>Sin visitas en el período seleccionado.</p>';
-    document.getElementById('contactStates').innerHTML = companyStatuses
-        .map(status=>row(status,numberFormat.format(data.statuses[status]))).join('');
-}
-
-document.getElementById('openContactList').onclick=()=>document.querySelector('[data-page="leads"]').click();
+const percentFormat = new Intl.NumberFormat('es-AR',{style:'percent',maximumFractionDigits:1});
+const rangeFormat = new Intl.DateTimeFormat('es-AR',{dateStyle:'medium'});
+const chartFormat = new Intl.DateTimeFormat('es-AR',{day:'numeric',month:'numeric',timeZone:'UTC'});
+const dayMs = 86400000;
 
 let companyVisits = [];
 let companyContacts = [];
+let dashboardPeriod = null;
+
+function dayNumber(time){
+    const date = new Date(time);
+    return Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()) / dayMs;
+}
+
+function visitSource(value){
+    const type = String(value || '').trim().toLowerCase();
+    if(/guardar|vcard|save/.test(type)) return 'saved';
+    if(type==='link'||type==='enlace') return 'web';
+    return Object.hasOwn(visitSourceLabels,type)?type:'other';
+}
+
+function isFormLead(contact){
+    return /^formulario(?:\s|$)/i.test(String(contact.origen || '').trim());
+}
+
+function buildRangeData(visits,contacts,start,end){
+    const firstDay = dayNumber(start);
+    const days = dayNumber(end)-firstDay+1;
+    const interval = Math.ceil(days/90);
+    const bars = Array.from({length:Math.ceil(days/interval)},(_,index)=>({
+        first:firstDay+index*interval,
+        last:firstDay+Math.min(days,(index+1)*interval)-1,
+        count:0
+    }));
+    const sources = {nfc:0,qr:0,web:0,other:0};
+    const statuses = Object.fromEntries(companyStatuses.map(status=>[status,0]));
+    const members = new Map();
+    const leadIds = new Set();
+    const previousStart = new Date(start);
+    const previousEnd = new Date(end);
+    previousStart.setDate(previousStart.getDate()-days);
+    previousEnd.setDate(previousEnd.getDate()-days);
+    let saved = 0;
+    let opened = 0;
+    let previousOpened = 0;
+    let opportunities = 0;
+
+    const countsFor = id=>{
+        const key = String(id);
+        if(!members.has(key)) members.set(key,{visits:0,saved:0,leads:0});
+        return members.get(key);
+    };
+
+    for(const visit of visits){
+        const time = new Date(visit.created_at).getTime();
+        if(!Number.isFinite(time)) continue;
+        const type = visitSource(visit.tipo);
+        if(type!=='saved'&&time>=previousStart.getTime()&&time<=previousEnd.getTime()) previousOpened++;
+        if(time<start||time>end) continue;
+        const counts = countsFor(visit.tarjeta_id);
+        if(type==='saved'){
+            saved++;
+            counts.saved++;
+            continue;
+        }
+        opened++;
+        counts.visits++;
+        sources[type]++;
+        bars[Math.floor((dayNumber(time)-firstDay)/interval)].count++;
+    }
+
+    for(const contact of contacts){
+        const time = new Date(contact.created_at).getTime();
+        if(!Number.isFinite(time)||time<start||time>end) continue;
+        const status = normalizeCompanyStatus(contact.estado);
+        statuses[status]++;
+        if(!isFormLead(contact)) continue;
+        leadIds.add(contact.id);
+        countsFor(contact.tarjeta_id).leads++;
+        if(status==='Oportunidad') opportunities++;
+    }
+
+    return {start,end,opened,previousOpened,saved,leadIds,opportunities,statuses,members,sources,bars,interval};
+}
+
+function emptyDashboardCard(text){
+    return '<p class="summary-empty">'+escapeHTML(text)+'</p>';
+}
+
+function renderDashboardChart(data){
+    const chart = document.getElementById('summaryChart');
+    const caption = document.getElementById('summaryChartDetail');
+    document.getElementById('summaryChartTitle').textContent = data.interval===1?'Visitas por día':'Visitas en el tiempo';
+    caption.hidden = data.interval===1;
+    caption.textContent = 'Intervalos de hasta '+data.interval+' días.';
+    if(!data.opened){
+        chart.innerHTML = emptyDashboardCard('No hubo visitas en este período.');
+        return;
+    }
+
+    const peak = Math.max(2,...data.bars.map(day=>day.count));
+    const max = Math.ceil(peak/2)*2;
+    const step = Math.max(1,Math.ceil(data.bars.length/6));
+    const columns = data.bars.map((day,index)=>{
+        const firstDate = chartFormat.format(day.first*dayMs);
+        const dates = day.first===day.last?firstDate:firstDate+' a '+chartFormat.format(day.last*dayMs);
+        const title = dates+' · '+numberFormat.format(day.count)+(day.count===1?' visita':' visitas');
+        const label = index===data.bars.length-1||index%step===0&&index+step/2<data.bars.length-1;
+        return `<div class="summary-chart-cell" role="listitem" aria-label="${title}" title="${title}">
+            <div class="summary-chart-slot" aria-hidden="true"><span class="summary-chart-bar" style="--bar-height:${day.count/max*100}%"></span></div>
+            ${label?`<span class="summary-chart-label" aria-hidden="true">${firstDate}</span>`:''}
+        </div>`;
+    }).join('');
+    chart.innerHTML = `<div class="summary-chart-scale" aria-hidden="true"><span>${numberFormat.format(max)}</span><span>${numberFormat.format(max/2)}</span><span>0</span></div>
+        <div class="summary-chart-scroll"><div class="summary-chart-bars" role="list" aria-label="Visitas registradas por fecha" style="--chart-count:${data.bars.length};--chart-min:${data.bars.length*6}px">${columns}</div></div>`;
+}
+
+function renderDashboardFunnel(data){
+    const funnel = document.getElementById('summaryFunnel');
+    const counts = [data.opened,data.leadIds.size,data.opportunities];
+    if(!counts.some(Boolean)){
+        funnel.innerHTML = emptyDashboardCard('Todavía no hay actividad en este período.');
+        return;
+    }
+    const max = Math.max(...counts);
+    const stages = ['Visitas','Leads','Oportunidades'].map((label,index)=>`<div class="summary-stage">
+        <div class="summary-stage-label"><span>${label}</span><strong>${numberFormat.format(counts[index])}</strong></div>
+        <div class="summary-track" aria-hidden="true"><span style="width:${counts[index]/max*100}%"></span></div>
+    </div>`).join('');
+    const ratio = data.opened?percentFormat.format(data.leadIds.size/data.opened)+' de leads sobre visitas':'Sin visitas registradas para calcular la relación';
+    funnel.innerHTML = stages+'<p class="summary-ratio">'+ratio+'</p>';
+}
+
+function renderDashboardTeam(data){
+    const items = team.map(member=>({...member,...(data.members.get(String(member.cardId))||{visits:0,saved:0,leads:0})}))
+        .sort((a,b)=>b.leads-a.leads||b.visits-a.visits||a.name.localeCompare(b.name,'es-AR'));
+    const rows = items.slice(0,5).map(member=>`<tr>
+        <td><div class="member-profile">${avatarHTML(member)}<div class="member-data">
+            <strong>${escapeHTML(member.name)}</strong><small>${escapeHTML(member.role)}</small>
+        </div></div></td>
+        <td>${numberFormat.format(member.visits)}</td><td>${numberFormat.format(member.saved)}</td><td><strong>${numberFormat.format(member.leads)}</strong></td>
+    </tr>`).join('');
+    document.getElementById('dashboardTeam').innerHTML = rows || '<tr><td colspan="4">Todavía no hay integrantes.</td></tr>';
+}
+
+function renderDashboardLeads(data){
+    const items = leads.filter(lead=>data.leadIds.has(lead.id)).slice(0,4);
+    const list = document.getElementById('dashboardLeads');
+    list.innerHTML = items.length?`<ul class="summary-recent">${items.map(lead=>`<li>
+        <div><strong class="summary-recent-name">${escapeHTML(lead.name)}</strong>
+        <p class="summary-note">${escapeHTML(lead.owner)} · ${escapeHTML(formatContactDate(lead.createdAt))}</p></div>
+        <span class="status ${statusClass(lead.status)}">${escapeHTML(lead.status)}</span>
+    </li>`).join('')}</ul>`:emptyDashboardCard('No ingresaron leads del formulario en este período.');
+}
+
+function renderPeriodBreakdowns(data){
+    const origin = document.getElementById('visitSources');
+    const sources = Object.entries(data.sources).filter(([,count])=>count>0).sort((a,b)=>b[1]-a[1]);
+    origin.innerHTML = sources.length?`<div class="summary-origin-list">${sources.map(([type,count])=>
+        `<div class="summary-origin-row"><span>${visitSourceLabels[type]}</span><strong>${numberFormat.format(count)} · ${percentFormat.format(count/data.opened)}</strong></div>`
+    ).join('')}</div>`:emptyDashboardCard('No hubo visitas en este período.');
+
+    document.getElementById('contactStates').innerHTML = companyStatuses.map(status=>
+        '<div class="source"><span>'+status+'</span><strong>'+numberFormat.format(data.statuses[status])+'</strong></div>'
+    ).join('');
+}
+
+function renderDashboardPeriod(selection,start,end){
+    const data = buildRangeData(companyVisits,companyContacts,start,end);
+    dashboardPeriod = data;
+    document.querySelectorAll('#dashboard .period-btn').forEach(button=>{
+        const active = button.dataset.period===String(selection);
+        button.classList.toggle('active',active);
+        button.setAttribute('aria-pressed',String(active));
+    });
+    const range = document.getElementById('dashboardRange');
+    range.textContent = rangeFormat.formatRange(new Date(start),new Date(end));
+    range.hidden = false;
+    const values = {summaryVisits:data.opened,summarySaved:data.saved,summaryLeads:data.leadIds.size,summaryOpportunities:data.opportunities};
+    for(const [id,value] of Object.entries(values)) document.getElementById(id).textContent = numberFormat.format(value);
+    const trend = document.getElementById('summaryVisitsTrend');
+    const difference = data.opened-data.previousOpened;
+    trend.textContent = data.previousOpened
+        ? (difference>0?'+':'')+percentFormat.format(difference/data.previousOpened)+' vs. período anterior'
+        : 'Sin visitas en el período anterior.';
+    renderDashboardChart(data);
+    renderDashboardFunnel(data);
+    renderDashboardTeam(data);
+    renderDashboardLeads(data);
+    renderPeriodBreakdowns(data);
+}
+
+function changePeriod(days){
+    const end = new Date();
+    const start = new Date(end);
+    start.setDate(start.getDate()-days+1);
+    start.setHours(0,0,0,0);
+    renderDashboardPeriod(days,start.getTime(),end.getTime());
+}
+
+function customPeriod(event){
+    event.preventDefault();
+    const from = document.getElementById('dateFrom');
+    const to = document.getElementById('dateTo');
+    if(from.value>to.value){
+        to.setCustomValidity('La fecha final debe ser igual o posterior a la inicial.');
+        to.reportValidity();
+        return;
+    }
+    const start = new Date(from.value+'T00:00:00').getTime();
+    const end = new Date(to.value+'T23:59:59.999').getTime();
+    if(Number.isFinite(start)&&Number.isFinite(end)) renderDashboardPeriod('custom',start,end);
+}
+
+document.querySelectorAll('#dashboard .period-btn').forEach(button=>{
+    button.addEventListener('click',()=>changePeriod(Number(button.dataset.period)));
+});
+document.getElementById('dashboardCustomPeriod').addEventListener('submit',customPeriod);
+for(const id of ['dateFrom','dateTo']){
+    document.getElementById(id).addEventListener('input',()=>document.getElementById('dateTo').setCustomValidity(''));
+}
+document.getElementById('dashboardExport').addEventListener('click',exportReport);
+document.getElementById('dashboardRetry').addEventListener('click',loadCompanyData);
+document.getElementById('summaryOpenTeam').onclick=()=>document.querySelector('[data-page="equipo"]').click();
+document.getElementById('summaryOpenLeads').onclick=()=>document.querySelector('[data-page="leads"]').click();
+document.getElementById('openContactList').onclick=()=>document.querySelector('[data-page="leads"]').click();
+
+async function readCompanyRows(table,query,headers){
+    const all = [];
+    const pageSize = 500;
+    for(let offset=0;;offset+=pageSize){
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}&limit=${pageSize}&offset=${offset}`,{headers});
+        if(!response.ok) throw new Error('No se pudo cargar '+table+'.');
+        const page = await response.json();
+        all.push(...page);
+        if(page.length<pageSize) return all;
+    }
+}
 
 async function loadCompanyData(){
     const session = JSON.parse(localStorage.getItem('presentar_user') || 'null');
@@ -3189,12 +2868,11 @@ async function loadCompanyData(){
         return;
     }
 
-    team = [];
-    leads = [];
-    periodData = {};
-    renderTeam();
-    renderDashboardTeam();
-    renderLeads();
+    const loading = document.getElementById('companyLoadStatus');
+    const retry = document.getElementById('dashboardRetry');
+    loading.textContent = 'Cargando datos de la empresa…';
+    loading.hidden = false;
+    retry.hidden = true;
 
     try{
         const headers = companyHeaders();
@@ -3210,28 +2888,18 @@ async function loadCompanyData(){
         const companyName = document.getElementById('companyName');
         if(companyName) companyName.textContent = organization.nombre;
 
-        const memberResponse = await fetch(
-            `${SUPABASE_URL}/rest/v1/organizacion_miembros?organizacion_id=eq.${encodeURIComponent(organization.id)}&select=id,usuario_id,tarjeta_id,nombre,email,rol,area,estado`,
-            {headers}
-        );
-        const members = await memberResponse.json();
-        if(!memberResponse.ok) throw new Error(members?.message || 'No se pudo cargar el equipo');
+        const members = await readCompanyRows('organizacion_miembros',
+            `organizacion_id=eq.${encodeURIComponent(organization.id)}&select=id,usuario_id,tarjeta_id,nombre,email,rol,area,estado&order=id`,headers);
 
-        const cardIds = members.map(member=>member.tarjeta_id).filter(Boolean);
+        const cardIds = [...new Set(members.map(member=>member.tarjeta_id).filter(Boolean))];
         let cards = [], visits = [], contacts = [];
         if(cardIds.length){
             const filter = `in.(${cardIds.join(',')})`;
-            const [cardResponse,visitResponse,contactResponse] = await Promise.all([
-                fetch(`${SUPABASE_URL}/rest/v1/tarjetas?id=${filter}&select=id,nombre,cargo,empresa,email,logo_url,usuario_id`,{headers}),
-                fetch(`${SUPABASE_URL}/rest/v1/visitas?tarjeta_id=${filter}&select=id,tarjeta_id,tipo,created_at&order=created_at.desc`,{headers}),
-                fetch(`${SUPABASE_URL}/rest/v1/contactos?tarjeta_id=${filter}&select=*&order=created_at.desc`,{headers})
-            ]);
             [cards,visits,contacts] = await Promise.all([
-                cardResponse.json(),visitResponse.json(),contactResponse.json()
+                readCompanyRows('tarjetas',`id=${filter}&select=id,nombre,cargo,empresa,email,logo_url,usuario_id&order=id`,headers),
+                readCompanyRows('visitas',`tarjeta_id=${filter}&select=id,tarjeta_id,tipo,created_at&order=created_at.desc,id.desc`,headers),
+                readCompanyRows('contactos',`tarjeta_id=${filter}&select=*&order=created_at.desc,id.desc`,headers)
             ]);
-            if(!cardResponse.ok || !visitResponse.ok || !contactResponse.ok){
-                throw new Error('No se pudieron cargar las métricas del equipo');
-            }
         }
 
         const cardsById = new Map(cards.map(card=>[String(card.id),card]));
@@ -3240,10 +2908,11 @@ async function loadCompanyData(){
             const card = cardsById.get(String(member.tarjeta_id)) || {};
             const memberVisits = visits.filter(item=>String(item.tarjeta_id)===String(member.tarjeta_id));
             const memberContacts = contacts.filter(item=>String(item.tarjeta_id)===String(member.tarjeta_id));
-            const name = member.nombre || card.nombre || member.email;
+            const name = member.nombre || card.nombre || member.email || 'Integrante';
             membersByCard.set(String(member.tarjeta_id),name);
             return {
                 id:member.id,
+                cardId:member.tarjeta_id,
                 name,
                 role:member.area || card.cargo || String(member.rol || 'Colaborador').replaceAll('_',' '),
                 status:String(member.estado || 'activo').toLowerCase()==='activo'?'Activo':'Inactivo',
@@ -3270,17 +2939,22 @@ async function loadCompanyData(){
         companyVisits = visits;
         companyContacts = contacts;
         document.getElementById('contactTotal').textContent = numberFormat.format(contacts.length)+(contacts.length===1?' contacto':' contactos');
-        periodData = buildPeriodData(visits,contacts);
+        const activeMembers = team.filter(member=>member.status==='Activo').length;
+        document.getElementById('companyMemberCount').textContent = numberFormat.format(activeMembers)+(activeMembers===1?' integrante activo':' integrantes activos');
 
         renderTeam();
-        renderDashboardTeam();
         renderLeads();
         changePeriod(30);
-        document.getElementById('companyLoadStatus').hidden = true;
+        for(const control of document.querySelectorAll('#dashboard .period-btn,#dashboardCustomPeriod input,#dashboardApplyDates,#dashboardExport')) control.disabled=false;
+        loading.hidden = true;
     }catch(error){
         console.error('PresentAR Empresas:',error);
-        document.getElementById('companyLoadStatus').textContent = 'No pudimos cargar las métricas de la empresa.';
-        document.getElementById('visitSources').textContent = 'Origen de las visitas no disponible.';
+        loading.textContent = 'No pudimos cargar las métricas de la empresa.';
+        retry.hidden = false;
+        for(const id of ['summaryChart','summaryFunnel','dashboardLeads','visitSources']){
+            document.getElementById(id).innerHTML = emptyDashboardCard('Datos no disponibles.');
+        }
+        document.getElementById('dashboardTeam').innerHTML = '<tr><td colspan="4">Datos no disponibles.</td></tr>';
         document.getElementById('contactStates').textContent = 'Estados de contactos no disponibles.';
         const table = document.getElementById('teamTable');
         if(table) table.innerHTML = `<tr><td colspan="6"><strong>No pudimos cargar el equipo.</strong><br><small>${escapeHTML(error.message)}</small></td></tr>`;
