@@ -1020,38 +1020,10 @@ td{
     #dashboard .summary-filter .custom-dates input{width:100%;min-width:0}
     #dashboard .summary-filter .custom-dates .btn{justify-self:start}
 }
-@media(min-width:901px) and (hover:hover) and (pointer:fine) {
-    #dashboard {max-width:1640px!important}
-    #dashboard .summary-grid {
-        grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
-        grid-template-areas:"visits funnel" "team recent" "team origins";
-        align-items:start;
-    }
-    #dashboard .summary-visits-panel {grid-area:visits}
-    #dashboard .summary-funnel-panel {grid-area:funnel}
-    #dashboard .summary-team-panel {grid-area:team}
-    #dashboard .summary-recent-panel {grid-area:recent}
-    #dashboard .summary-origins {grid-area:origins}
-    #dashboard .summary-grid .summary-visits-panel,
-    #dashboard .summary-grid .summary-funnel-panel {align-self:stretch}
-    #dashboard .summary-origin-list {grid-template-columns:1fr}
-    #dashboard .summary-chart:not(:has(.summary-empty)) {--chart-height:204px}
-}
-@media(min-width:1040px) and (hover:hover) and (pointer:fine) {
-    #dashboard .summary-kpis {grid-template-columns:repeat(4,minmax(0,1fr))!important}
-    #dashboard .summary-kpis .kpi {padding:17px!important}
-    #dashboard .summary-kpis .kpi-value {font-size:clamp(34px,3vw,43px)!important}
-}
-@media(min-width:1400px) and (hover:hover) and (pointer:fine) {
-    #dashboard .summary-grid {
-        grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);
-        grid-template-areas:"visits funnel origins" "team team recent";
-    }
-    #dashboard .summary-grid .summary-origins {align-self:stretch}
-    #dashboard .summary-chart:not(:has(.summary-empty)) {--chart-height:224px}
-}
+.company-desktop-only{display:none}
+.summary-intro{display:contents}
 </style>
-
+<link rel="stylesheet" href="empresas-escritorio.css" media="(min-width: 720px) and (any-hover: hover) and (any-pointer: fine)">
 
 </head>
 
@@ -1075,16 +1047,24 @@ td{
 <aside class="sidebar">
 
     <div class="logo">
+        <svg class="company-desktop-only company-mark" width="34" height="18" viewBox="0 0 34 18" aria-hidden="true">
+            <path d="M2 2l7 7-7 7m11-14 7 7-7 7m11-14 7 7-7 7" fill="none" stroke="#a8d400" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         Present<span>AR</span>
+    </div>
+
+    <div class="company-desktop-only company-identity">
+        <span id="companyInitials" class="company-initials" aria-hidden="true">PA</span>
+        <div><strong data-company-name>PresentAR Empresas</strong><small>Panel de gerencia</small></div>
     </div>
 
     <div class="sidebar-label">
         EMPRESAS
     </div>
 
-    <div class="menu">
+    <nav class="menu" aria-label="Secciones">
 
-        <button class="active" data-page="dashboard">
+        <button class="active" data-page="dashboard" aria-current="page">
             <svg class="company-nav-icon" aria-hidden="true"><use href="#company-icon-dashboard"></use></svg><span>Resumen</span>
         </button>
 
@@ -1093,7 +1073,7 @@ td{
         </button>
 
         <button data-page="leads">
-            <svg class="company-nav-icon" aria-hidden="true"><use href="#company-icon-leads"></use></svg><span>Leads</span>
+            <svg class="company-nav-icon" aria-hidden="true"><use href="#company-icon-leads"></use></svg><span>Leads</span><span class="company-desktop-only company-leads-count" id="companyNewLeads" hidden></span>
         </button>
 
         <button data-page="contactos">
@@ -1106,8 +1086,9 @@ td{
 
         <div class="divider"></div>
 
-        <button class="future">
-            <svg class="company-nav-icon" aria-hidden="true"><use href="#company-icon-events"></use></svg><span>Eventos · Próximamente</span>
+        <span class="company-desktop-only company-upcoming">Próximamente</span>
+        <button class="future company-event" type="button" onclick="futureFeature()">
+            <svg class="company-nav-icon" aria-hidden="true"><use href="#company-icon-events"></use></svg><span>Eventos<span class="company-mobile-only"> · Próximamente</span></span>
         </button>
 
         <button class="future">
@@ -1118,7 +1099,7 @@ td{
             <svg class="company-nav-icon" aria-hidden="true"><use href="#company-icon-training"></use></svg><span>Capacitaciones · Próximamente</span>
         </button>
 
-    </div>
+    </nav>
 
     <div class="plan">
 
@@ -1138,6 +1119,7 @@ td{
 
     </div>
 
+    <button class="company-desktop-only company-desktop-logout" type="button" onclick="logoutEmpresa()">Cerrar sesión</button>
 </aside>
 
 <main class="main">
@@ -1171,27 +1153,31 @@ td{
 <!-- RESUMEN -->
 
 <section class="view active" id="dashboard" aria-labelledby="dashboardTitle">
-    <header class="page-header summary-header">
-        <div>
-            <h1 id="dashboardTitle">Hola, <span id="userName">equipo</span>.</h1>
-            <p>Actividad comercial de tu equipo en el período seleccionado.</p>
-        </div>
-        <button class="btn summary-export" id="dashboardExport" type="button" disabled>Descargar reporte CSV</button>
-    </header>
+    <div class="summary-intro">
+        <header class="page-header summary-header">
+            <div class="summary-heading">
+                <span class="company-desktop-only summary-eyebrow"><span data-company-name>PresentAR Empresas</span> · Resumen del equipo</span>
+                <h1 id="dashboardTitle">Hola, <span id="userName">equipo</span>.<span id="summaryPeriodTitle" class="company-desktop-only"> Esto pasó en los últimos 30 días.</span></h1>
+                <p class="company-mobile-only">Actividad comercial de tu equipo en el período seleccionado.</p>
+            </div>
+            <button class="btn summary-export" id="dashboardExport" type="button" disabled>Descargar reporte<span class="company-mobile-only">&nbsp;CSV</span></button>
+        </header>
 
-    <div class="dashboard-filter summary-filter">
-        <div class="period-buttons" role="group" aria-label="Período">
-            <button class="period-btn" type="button" data-period="7" aria-pressed="false" disabled>7 días</button>
-            <button class="period-btn active" type="button" data-period="30" aria-pressed="true" disabled>30 días</button>
-            <button class="period-btn" type="button" data-period="90" aria-pressed="false" disabled>90 días</button>
+        <div class="dashboard-filter summary-filter">
+            <div class="period-buttons" role="group" aria-label="Período">
+                <button class="period-btn" type="button" data-period="7" aria-pressed="false" disabled>7 días</button>
+                <button class="period-btn active" type="button" data-period="30" aria-pressed="true" disabled>30 días</button>
+                <button class="period-btn" type="button" data-period="90" aria-pressed="false" disabled>90 días</button>
+            </div>
+            <button class="company-desktop-only summary-custom-toggle" id="dashboardToggleDates" type="button" aria-expanded="false" aria-controls="dashboardCustomPeriod" disabled>Elegir fechas</button>
+            <form class="custom-dates" id="dashboardCustomPeriod">
+                <label for="dateFrom">Desde <input type="date" id="dateFrom" required disabled></label>
+                <label for="dateTo">Hasta <input type="date" id="dateTo" required disabled></label>
+                <button class="btn btn-black" id="dashboardApplyDates" type="submit" disabled>Aplicar</button>
+            </form>
         </div>
-        <form class="custom-dates" id="dashboardCustomPeriod">
-            <label for="dateFrom">Desde <input type="date" id="dateFrom" required disabled></label>
-            <label for="dateTo">Hasta <input type="date" id="dateTo" required disabled></label>
-            <button class="btn btn-black" id="dashboardApplyDates" type="submit" disabled>Aplicar</button>
-        </form>
+        <p class="summary-range" id="dashboardRange" role="status" hidden></p>
     </div>
-    <p class="summary-range" id="dashboardRange" role="status" hidden></p>
     <div class="summary-status" id="companyLoadStatus" role="status">Cargando datos de la empresa…</div>
     <button class="btn summary-link" id="dashboardRetry" type="button" hidden>Volver a intentar</button>
 
@@ -1202,12 +1188,12 @@ td{
             <p class="summary-note" id="summaryVisitsTrend">Comparación con el período anterior.</p>
         </section>
         <section class="kpi">
-            <h2 class="kpi-label">Descargas de contacto</h2>
+            <h2 class="kpi-label"><span class="company-mobile-only">Descargas de contacto</span><span class="company-desktop-only">Contactos guardados</span></h2>
             <strong class="kpi-value" id="summarySaved">—</strong>
             <p class="summary-note">Descargas de vCard registradas.</p>
         </section>
         <section class="kpi summary-kpi-lime">
-            <h2 class="kpi-label">Leads del formulario</h2>
+            <h2 class="kpi-label">Leads<span class="company-mobile-only"> del formulario</span></h2>
             <strong class="kpi-value" id="summaryLeads">—</strong>
             <p class="summary-note">Contactos recibidos por las tarjetas.</p>
         </section>
@@ -1242,9 +1228,9 @@ td{
             <div class="summary-table-scroll">
                 <table class="summary-table">
                     <thead>
-                        <tr><th scope="col">Integrante</th><th scope="col">Visitas</th><th scope="col">Descargas</th><th scope="col">Leads</th></tr>
+                        <tr><th scope="col">Integrante</th><th scope="col">Visitas</th><th scope="col"><span class="company-mobile-only">Descargas</span><span class="company-desktop-only">Guardados</span></th><th scope="col">Leads</th><th scope="col" class="company-desktop-only">Conversión</th><th scope="col" class="company-desktop-only"><span class="summary-sr-only">Actividad</span></th></tr>
                     </thead>
-                    <tbody id="dashboardTeam"><tr><td colspan="4">Cargando equipo…</td></tr></tbody>
+                    <tbody id="dashboardTeam"><tr><td colspan="6">Cargando equipo…</td></tr></tbody>
                 </table>
             </div>
         </section>
@@ -1252,7 +1238,7 @@ td{
         <section class="panel summary-recent-panel" aria-labelledby="summaryRecentTitle">
             <header class="summary-panel-head">
                 <h2 id="summaryRecentTitle">Últimos leads</h2>
-                <button class="summary-link" type="button" id="summaryOpenLeads">Ir a Leads <span aria-hidden="true">→</span></button>
+                <button class="summary-link" type="button" id="summaryOpenLeads"><span class="company-mobile-only">Ir a Leads <span aria-hidden="true">→</span></span><span class="company-desktop-only">Ver todos</span></button>
             </header>
             <div id="dashboardLeads"><p class="summary-empty">Cargando leads…</p></div>
         </section>
@@ -1689,6 +1675,7 @@ document
                 btn.classList.remove(
                     "active"
                 );
+                btn.removeAttribute('aria-current');
 
             });
 
@@ -1705,6 +1692,7 @@ document
             button.classList.add(
                 "active"
             );
+            button.setAttribute('aria-current','page');
 
         }
     );
@@ -1805,23 +1793,7 @@ try{
             firstName;
 
 
-        const companyName =
-
-            document.getElementById(
-                "companyName"
-            );
-
-
-        if(companyName){
-
-            companyName.textContent =
-
-                session.empresa
-                ||
-                "PresentAR Empresas";
-
-        }
-
+        setCompanyIdentity(session.empresa || 'PresentAR Empresas');
 
     }
 
@@ -2345,7 +2317,7 @@ function renderLeads(){
 
         .map(lead=>`
 
-            <tr>
+            <tr id="company-lead-${escapeHTML(lead.id)}" tabindex="-1">
 
 
                 <td>
@@ -2780,7 +2752,7 @@ function renderDashboardFunnel(data){
         <div class="summary-track" aria-hidden="true"><span style="width:${counts[index]/max*100}%"></span></div>
     </div>`).join('');
     const ratio = data.opened?percentFormat.format(data.leadIds.size/data.opened)+' de leads sobre visitas':'Sin visitas registradas para calcular la relación';
-    funnel.innerHTML = stages+'<p class="summary-ratio">'+ratio+'</p>';
+    funnel.innerHTML = stages+'<p class="summary-ratio"><strong class="company-desktop-only summary-ratio-title">Conversión del período</strong>'+ratio+'</p>';
 }
 
 function renderDashboardTeam(data){
@@ -2791,8 +2763,10 @@ function renderDashboardTeam(data){
             <strong>${escapeHTML(member.name)}</strong><small>${escapeHTML(member.role)}</small>
         </div></div></td>
         <td>${numberFormat.format(member.visits)}</td><td>${numberFormat.format(member.saved)}</td><td><strong>${numberFormat.format(member.leads)}</strong></td>
+        <td class="company-desktop-only">${member.visits?percentFormat.format(member.leads/member.visits):'—'}</td>
+        <td class="company-desktop-only"><button type="button" class="summary-activity" data-summary-member="${escapeHTML(member.name)}">Ver actividad<span class="summary-sr-only"> de ${escapeHTML(member.name)}</span></button></td>
     </tr>`).join('');
-    document.getElementById('dashboardTeam').innerHTML = rows || '<tr><td colspan="4">Todavía no hay integrantes.</td></tr>';
+    document.getElementById('dashboardTeam').innerHTML = rows || '<tr><td colspan="6">Todavía no hay integrantes.</td></tr>';
 }
 
 function renderDashboardLeads(data){
@@ -2800,8 +2774,11 @@ function renderDashboardLeads(data){
     const list = document.getElementById('dashboardLeads');
     list.innerHTML = items.length?`<ul class="summary-recent">${items.map(lead=>`<li>
         <div><strong class="summary-recent-name">${escapeHTML(lead.name)}</strong>
-        <p class="summary-note">${escapeHTML(lead.owner)} · ${escapeHTML(formatContactDate(lead.createdAt))}</p></div>
+        <p class="summary-note company-mobile-only">${escapeHTML(lead.owner)} · ${escapeHTML(formatContactDate(lead.createdAt))}</p>
+        <p class="summary-note company-desktop-only">${escapeHTML(lead.company)} · ${escapeHTML(formatContactDate(lead.createdAt))}</p></div>
         <span class="status ${statusClass(lead.status)}">${escapeHTML(lead.status)}</span>
+        <p class="summary-note company-desktop-only">Captado por ${escapeHTML(lead.owner)}</p>
+        <button class="company-desktop-only summary-lead-action" type="button" data-summary-lead="${escapeHTML(lead.id)}">Ver en Leads<span class="summary-sr-only"> a ${escapeHTML(lead.name)}</span></button>
     </li>`).join('')}</ul>`:emptyDashboardCard('No ingresaron leads del formulario en este período.');
 }
 
@@ -2828,6 +2805,9 @@ function renderDashboardPeriod(selection,start,end){
     const range = document.getElementById('dashboardRange');
     range.textContent = rangeFormat.formatRange(new Date(start),new Date(end));
     range.hidden = false;
+    document.getElementById('summaryPeriodTitle').textContent = selection==='custom'
+        ? ' Esto pasó en el período elegido.'
+        : ' Esto pasó en los últimos '+selection+' días.';
     const values = {summaryVisits:data.opened,summarySaved:data.saved,summaryLeads:data.leadIds.size,summaryOpportunities:data.opportunities};
     for(const [id,value] of Object.entries(values)) document.getElementById(id).textContent = numberFormat.format(value);
     const trend = document.getElementById('summaryVisitsTrend');
@@ -2867,6 +2847,12 @@ function customPeriod(event){
 document.querySelectorAll('#dashboard .period-btn').forEach(button=>{
     button.addEventListener('click',()=>changePeriod(Number(button.dataset.period)));
 });
+const dashboardToggleDates = document.getElementById('dashboardToggleDates');
+dashboardToggleDates.addEventListener('click',()=>{
+    const expanded = dashboardToggleDates.getAttribute('aria-expanded')==='true';
+    dashboardToggleDates.setAttribute('aria-expanded',String(!expanded));
+    if(!expanded) document.getElementById('dateFrom').focus();
+});
 document.getElementById('dashboardCustomPeriod').addEventListener('submit',customPeriod);
 for(const id of ['dateFrom','dateTo']){
     document.getElementById(id).addEventListener('input',()=>document.getElementById('dateTo').setCustomValidity(''));
@@ -2875,6 +2861,16 @@ document.getElementById('dashboardExport').addEventListener('click',exportReport
 document.getElementById('dashboardRetry').addEventListener('click',loadCompanyData);
 document.getElementById('summaryOpenTeam').onclick=()=>document.querySelector('[data-page="equipo"]').click();
 document.getElementById('summaryOpenLeads').onclick=()=>document.querySelector('[data-page="leads"]').click();
+document.getElementById('dashboardTeam').addEventListener('click',event=>{
+    const button = event.target.closest('[data-summary-member]');
+    if(button) openMemberDetail(button.dataset.summaryMember);
+});
+document.getElementById('dashboardLeads').addEventListener('click',event=>{
+    const button = event.target.closest('[data-summary-lead]');
+    if(!button) return;
+    document.getElementById('summaryOpenLeads').click();
+    document.getElementById('company-lead-'+button.dataset.summaryLead)?.focus();
+});
 document.getElementById('openContactList').onclick=()=>document.querySelector('[data-page="leads"]').click();
 
 async function readCompanyRows(table,query,headers){
@@ -2887,6 +2883,13 @@ async function readCompanyRows(table,query,headers){
         all.push(...page);
         if(page.length<pageSize) return all;
     }
+}
+
+function setCompanyIdentity(name){
+    document.getElementById('companyName').textContent = name;
+    const initials = getInitials(name);
+    document.getElementById('companyInitials').textContent = initials.length>1?initials:name.trim().slice(0,2).toUpperCase();
+    for(const label of document.querySelectorAll('[data-company-name]')) label.textContent = name;
 }
 
 async function loadCompanyData(){
@@ -2915,8 +2918,7 @@ async function loadCompanyData(){
         const organization = organizations?.[0];
         if(!organization) throw new Error('La cuenta todavía no está vinculada a una organización');
 
-        const companyName = document.getElementById('companyName');
-        if(companyName) companyName.textContent = organization.nombre;
+        setCompanyIdentity(organization.nombre || 'PresentAR Empresas');
 
         const members = await readCompanyRows('organizacion_miembros',
             `organizacion_id=eq.${encodeURIComponent(organization.id)}&select=id,usuario_id,tarjeta_id,nombre,email,rol,area,estado&order=id`,headers);
@@ -2966,6 +2968,10 @@ async function loadCompanyData(){
             source:contact.origen || 'Tarjeta',
             status:normalizeCompanyStatus(contact.estado)
         }));
+        const newLeads = contacts.filter(contact=>isFormLead(contact) && normalizeCompanyStatus(contact.estado)==='Nuevo').length;
+        const count = document.getElementById('companyNewLeads');
+        count.textContent = numberFormat.format(newLeads);
+        count.hidden = newLeads===0;
         companyVisits = visits;
         companyContacts = contacts;
         document.getElementById('contactTotal').textContent = numberFormat.format(contacts.length)+(contacts.length===1?' contacto':' contactos');
@@ -2975,7 +2981,7 @@ async function loadCompanyData(){
         renderTeam();
         renderLeads();
         changePeriod(30);
-        for(const control of document.querySelectorAll('#dashboard .period-btn,#dashboardCustomPeriod input,#dashboardApplyDates,#dashboardExport')) control.disabled=false;
+        for(const control of document.querySelectorAll('#dashboard .period-btn,#dashboardCustomPeriod input,#dashboardApplyDates,#dashboardExport,#dashboardToggleDates')) control.disabled=false;
         loading.hidden = true;
     }catch(error){
         console.error('PresentAR Empresas:',error);
@@ -2984,7 +2990,7 @@ async function loadCompanyData(){
         for(const id of ['summaryChart','summaryFunnel','dashboardLeads','visitSources']){
             document.getElementById(id).innerHTML = emptyDashboardCard('Datos no disponibles.');
         }
-        document.getElementById('dashboardTeam').innerHTML = '<tr><td colspan="4">Datos no disponibles.</td></tr>';
+        document.getElementById('dashboardTeam').innerHTML = '<tr><td colspan="6">Datos no disponibles.</td></tr>';
         document.getElementById('contactStates').textContent = 'Estados de contactos no disponibles.';
         const table = document.getElementById('teamTable');
         if(table) table.innerHTML = `<tr><td colspan="6"><strong>No pudimos cargar el equipo.</strong><br><small>${escapeHTML(error.message)}</small></td></tr>`;
