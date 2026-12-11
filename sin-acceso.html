@@ -27,12 +27,16 @@ small{font-size:13px;color:var(--muted)}
 <main class="card">
   <div class="icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7658f6" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
   <h1>Este panel es para la gerencia de tu empresa.</h1>
-  <p>Tu cuenta tiene una sesión abierta. Para consultar este panel necesitás un acceso de gerencia activo en tu organización.</p>
+  <p>Entraste como <b id="email">tu cuenta</b>, que tiene una cuenta personal. Tu sesión sigue abierta.</p>
   <div class="actions">
     <a class="btn btn-dark" href="app.html">Ir a mi espacio</a>
+    <a class="btn btn-outline" href="login.html?otra=1" id="otra">Entrar con otra cuenta</a>
   </div>
   <small>¿Deberías tener acceso? Pedíselo a quien administra PresentAR en tu empresa.</small>
 </main>
-
+<script>
+// Muestra el email de la sesión actual (lo guarda login.html en localStorage).
+try { const u = JSON.parse(localStorage.getItem('presentar_user') || 'null'); if (u && u.email) document.getElementById('email').textContent = u.email; } catch (e) {}
+</script>
 </body>
 </html>
