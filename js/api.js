@@ -68,7 +68,7 @@
     return {
       id: row.id, usuario: owner, nombre: row.nombre, empresa: row.empresa,
       email: row.email, telefono: row.celular, origen: row.origen,
-      estado: stateLabel(row.estado), rawStatus: row.estado, fecha: utc(row.created_at),
+      estado: stateLabel(row.estado), fecha: utc(row.created_at),
       interes: row.interes || /^Interés: ([^\r\n]+)/i.exec(row.notas || '')?.[1] || '',
       formulario: /^formulario(?:\s|$)/i.test(row.origen?.trim() || '')
     };
@@ -136,8 +136,7 @@
       const duration = Number(action.duracion_min);
       return {
         id: row.contacto_id + ':' + (event?.at || 'pendiente'),
-        leadId: row.contacto_id, memberId: owners.get(row.tarjeta_id), version: row.updated_at,
-        eventAt: event?.at ?? null, completedAt: event?.at ?? null,
+        leadId: row.contacto_id, memberId: owners.get(row.tarjeta_id), completedAt: event?.at ?? null,
         type: Object.hasOwn(tipoAgenda, action.type) ? tipoAgenda[action.type] : 'otra',
         start: action.at, duration: Number.isInteger(duration) && duration > 0 ? duration : null,
         place: typeof action.lugar === 'string' ? action.lugar : '',
@@ -155,14 +154,6 @@
         .filter(event => event?.kind === 'realizada' && event.at && !reopened.has(event.at))
         .map(event => asFollowup(row, event.action, event))].filter(Boolean);
     });
-  }
-
-  async function cambiarSeguimiento(followup, operation, start = null) {
-    if (!context || !followup?.version) throw Error('El seguimiento ya no está disponible.');
-    return result(sb.rpc(C.rpcAgendaCambio, {
-      p_contacto: followup.leadId, p_version: followup.version, p_evento: followup.eventAt,
-      p_operacion: operation, p_inicio: start?.toISOString() ?? null
-    }));
   }
 
   async function snapshot(orgId, start, end) {
@@ -203,38 +194,6 @@
     };
   }
 
-  async function cambiarEstadoLead(id, label, expected, fromForm) {
-    if (!context || !Object.hasOwn(C.estadoLead, label)) throw Error('El lead o el estado no está disponible.');
-    const value = C.estadoLead[label];
-    const routine = fromForm ? 'presentar_estado_lead_empresa' : 'presentar_estado_contacto_empresa';
-    const persisted = await result(sb.rpc(routine, {
-      p_contacto: id, p_estado: value, p_estado_anterior: expected ?? null
-    }));
-    if (persisted !== value) throw Error('No se guardó el estado.');
-  }
-
-  async function invitar(orgId, actorId, data) {
-    if (context?.organizacion.id !== orgId || context.usuario.id !== actorId) throw Error('Tu cuenta no tiene acceso a esta empresa.');
-    const base = {
-      organizacion_id: orgId, nombre: data.nombre.trim(), email: data.email.trim().toLowerCase(), cargo: data.cargo.trim()
-    };
-    const options = { rol_solicitado: data.rol, tipo_tarjeta: data.tarjeta, copiar_datos_empresa: data.copiarEmpresa };
-    const { error } = await sb.from(T.solicitudes).insert({ ...base, ...options });
-    if (!error) return;
-    if (error.code === '23505') throw Error('Ya hay una solicitud pendiente para ese email.');
-    if (error.code !== 'PGRST204') throw error;
-
-    // Existing installations can queue the standard request while the optional fields are pending.
-    if (data.rol !== 'integrante' || data.tarjeta !== 'nueva' || !data.copiarEmpresa) {
-      throw Error('Esta combinación necesita gestión manual. Comunicásela a Administración.');
-    }
-    try { await result(sb.from(T.solicitudes).insert(base)); }
-    catch (problem) {
-      if (problem.code === '23505') throw Error('Ya hay una solicitud pendiente para ese email.');
-      throw problem;
-    }
-  }
-
   async function avisarme(actorId, feature) {
     if (context?.usuario.id !== actorId || feature !== 'eventos') throw Error('Esta opción no está disponible.');
     const { error } = await sb.from(T.intereses).insert({ funcion: feature });
@@ -253,5 +212,5 @@
     location.replace(C.rutas.login);
   }
 
-  window.PresentarAPI = { exigirGerencia, snapshot, cambiarEstadoLead, cambiarSeguimiento, invitar, avisarme, intereses, cerrarSesion };
+  window.PresentarAPI = { exigirGerencia, snapshot, avisarme, intereses, cerrarSesion };
 })();

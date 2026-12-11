@@ -106,11 +106,9 @@ function renderVendedor(id) {
   const foto = $('[data-bind-photo="vPhoto"]');
   foto.style.backgroundImage = m.photo ? `url("${m.photo.replace(/"/g, '%22')}")` : '';
   foto.firstElementChild.hidden = !!m.photo;
-  for (const [key, url] of [['vCardUrl', m.cardUrl], ['vEditUrl', m.editUrl]]) {
-    const link = $('[data-bind-href="' + key + '"]');
-    if (url) link.href = url;
-    else link.removeAttribute('href');
-  }
+  const cardLink = $('[data-bind-href="vCardUrl"]');
+  cardLink.hidden = !m.cardUrl;
+  if (m.cardUrl) cardLink.href = m.cardUrl;
 
   const q = norm($('[data-filter="vendedor"]').value);
   const delCliente = f => { const l = leadById(f.leadId); return l && norm(l.name).includes(q); };
@@ -199,14 +197,8 @@ function abrirDetalle(id) {
   set('proxima', f.next || 'Sin próxima acción cargada');
   set('cargado', m.name && (f.summary || f.specs.length || f.topics.length) ? `Notas cargadas por ${m.name} desde su perfil.` : '');
   $('[data-det-list="specs"]').innerHTML = f.specs.length ? f.specs.map(s => `<div><span>${esc(s.k)}</span><b>${esc(s.v)}</b></div>`).join('') : '<div><span>Sin especificaciones cargadas</span></div>';
-  $('[data-det-list="temas"]').innerHTML = f.topics.length ? f.topics.map(t => `<label class="check" style="align-items:flex-start"><input type="checkbox" style="margin-top:1px">${esc(t)}</label>`).join('') : '<p class="small">Sin temas cargados.</p>';
+  $('[data-det-list="temas"]').innerHTML = f.topics.length ? f.topics.map(t => `<label class="check" style="align-items:flex-start"><input type="checkbox" style="margin-top:1px" disabled>${esc(t)}</label>`).join('') : '<p class="small">Sin temas cargados.</p>';
   $$('[data-det-href="vendHref"]').forEach(a => a.href = '#vendedor/' + encodeURIComponent(f.memberId));
-  const tel = String(l.phone || '').replace(/[^\d+]/g, '');
-  const telA = $('[data-det-href="tel"]'), waA = $('[data-det-href="wa"]');
-  telA.href = tel ? 'tel:' + tel : '#'; waA.href = tel ? 'https://wa.me/' + tel.replace(/^\+/, '') : '#';
-  [telA, waA].forEach(a => a.toggleAttribute('aria-disabled', !tel));
-  const hecho = $('[data-det-action="hecho"]'); hecho.textContent = f.done ? 'Marcar como pendiente' : 'Marcar como hecha';
-  $('[data-resched]').hidden = true;
   $('[data-drawer]').hidden = false; $('.drawer-backdrop').hidden = false;
   $('[data-drawer] .icon-btn').focus();
   renderAgenda();
@@ -238,60 +230,8 @@ document.addEventListener('click', e => {
   if (wk) { semana = new Date(semana.getTime() + Number(wk.dataset.week) * 7 * 864e5); renderAgenda(); return; }
   const op = e.target.closest('[data-open-seg]');
   if (op) { abrirDetalle(op.dataset.openSeg); return; }
-  if (e.target.closest('[data-drawer-close]')) { cerrarDetalle(); return; }
-  const accion = e.target.closest('[data-det-action]');
-  if (accion && segAbierto) {
-    const f = DATA.followups.find(x => x.id === segAbierto);
-    if (accion.dataset.detAction === 'reprogramar') {
-      const form = $('[data-resched]'); form.hidden = !form.hidden;
-      if (!form.hidden) { form.inicio.value = diaISO(f.start) + 'T' + hora(f.start); form.inicio.focus(); }
-      return;
-    }
-    if (accion.dataset.detAction === 'hecho') {
-      void guardarSeguimiento(accion, f, f.done ? 'reopen' : 'complete');
-
-    }
-  }
-  const hrefDis = e.target.closest('[aria-disabled]');
-  if (hrefDis) { e.preventDefault(); toast('Este cliente no tiene teléfono cargado.'); }
+  if (e.target.closest('[data-drawer-close]')) cerrarDetalle();
 });
-document.addEventListener('submit', e => {
-  if (!e.target.matches('[data-resched]')) return;
-  e.preventDefault();
-  const f = DATA.followups.find(x => x.id === segAbierto); if (!f) return;
-  const nueva = new Date(e.target.inicio.value + '-03:00');
-  if (!Number.isFinite(nueva.getTime()) || nueva <= new Date()) {
-    toast('Elegí una fecha futura.');
-    return;
-  }
-  void guardarSeguimiento(e.submitter, f, 'reschedule', nueva);
-});
-
-async function guardarSeguimiento(button, followup, operation, date) {
-  if (!button || button.disabled) return;
-  button.disabled = true;
-  try {
-    const version = await API.cambiarSeguimiento(followup, operation, date);
-    const refreshed = await recargar(DATA.periodDays);
-    if (!refreshed) { cerrarDetalle(); toast('Seguimiento guardado. Recargá el panel para ver el cambio.'); return; }
-    if (segAbierto === followup.id) {
-      const next = DATA.followups.find(item => item.leadId === followup.leadId
-        && item.done === (operation === 'complete') && Date.parse(item.version) === Date.parse(version)
-        && (operation !== 'complete' || Date.parse(item.eventAt) === Date.parse(version)));
-      if (next) abrirDetalle(next.id);
-      else cerrarDetalle();
-    }
-    toast(operation === 'reschedule' ? `Reprogramado para ${cuandoTexto(date).toLowerCase()}.`
-      : operation === 'complete' ? 'Seguimiento marcado como hecho.' : 'Seguimiento marcado como pendiente.');
-  } catch (error) {
-    if (error.code === 'P0002') {
-      cerrarDetalle();
-      await recargar(DATA.periodDays);
-      toast('El seguimiento cambió. Revisá la agenda actualizada.');
-    } else toast(error.message || 'No se pudo guardar el seguimiento.');
-  } finally { button.disabled = false; }
-}
-
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && segAbierto) cerrarDetalle(); });
 ['clientes', 'clientesVendedor'].forEach(k => $(`[data-filter="${k}"]`).addEventListener('input', renderClientes));
 $('[data-filter="agendaVendedor"]').addEventListener('input', renderAgenda);
