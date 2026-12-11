@@ -20,7 +20,7 @@ h1,h2,h3,p{margin:0}
 /* ===== Layout ===== */
 .app{display:flex;min-height:100vh}
 .sidebar{width:250px;flex:none;padding:28px 20px;background:var(--white);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh;overflow-y:auto}
-.main{flex:1;min-width:0;padding:32px 40px 56px;display:flex;flex-direction:column;gap:20px;max-width:1240px}
+.main{flex:1;min-width:0;padding:32px 40px 56px;display:flex;flex-direction:column;gap:20px}
 .logo{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
 .logo b{color:var(--purple);font-weight:800}
 .org{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:14px}
@@ -188,7 +188,6 @@ body.is-loading .loader{display:grid}
 .inprog-hl .steps i{background:rgba(17,19,27,.2)}.inprog-hl .steps i.on{background:var(--ink)}
 
 /* ===== Cartera de clientes ===== */
-.main:has(>[data-view="clientes"].is-active){max-width:none}
 .clients-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding:22px 24px;border-bottom:1px solid var(--line)}
 .clients-toolbar .seg button{min-height:42px;font-size:14px}
 .clients-toolbar .seg span{margin-left:4px;font-weight:500;color:var(--muted)}
