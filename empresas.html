@@ -23,7 +23,8 @@
     <nav class="nav" aria-label="Secciones">
       <a href="#resumen" data-nav="resumen">Resumen</a>
       <a href="#equipo" data-nav="equipo">Equipo</a>
-      <a href="#leads" data-nav="leads">Leads <span class="count" data-bind="leadsNew">–</span></a>
+      <a href="#clientes" data-nav="clientes">Clientes <span class="count" data-bind="clientsLate">–</span></a>
+      <a href="#agenda" data-nav="agenda">Agenda</a>
       <a href="#contactos" data-nav="contactos">Contactos</a>
       <a href="#embudo" data-nav="embudo">Embudo</a>
     </nav>
@@ -107,24 +108,94 @@
       </section>
     </section>
 
-    <!-- ===== INTEGRANTE ===== -->
-    <section data-view="integrante" aria-labelledby="t-integrante">
-      <a href="#equipo" style="align-self:flex-start;font-size:14px;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">← Equipo</a>
-      <section class="card card-dark" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:20px">
-        <div class="avatar" style="width:84px;height:84px;border-radius:22px;background:#2c3040;color:#c9cdd8;font-size:22px" data-bind="mInitials">–</div>
-        <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px"><span class="eyebrow" style="color:var(--lime)">Integrante activa</span><h1 class="h1" id="t-integrante" style="font-size:34px" data-bind="mName">–</h1><span style="color:#c9cdd8" data-bind="mRole">–</span></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn btn-lime" data-bind-href="mCardUrl" href="#" target="_blank" rel="noopener">Ver su tarjeta</a><a class="btn btn-ghost-light" data-bind-href="mEditUrl" href="#">Editar tarjeta</a></div>
-      </section>
-      <div class="grid g4">
-        <div class="kpi"><span class="label">Visitas</span><span class="value" data-bind="mVisits">–</span></div>
-        <div class="kpi"><span class="label">Contactos guardados</span><span class="value" data-bind="mSaved">–</span></div>
-        <div class="kpi lime"><span class="label" style="font-weight:700">Leads</span><span class="value" data-bind="mLeads">–</span></div>
-        <div class="kpi"><span class="label">Conversión</span><span class="value" data-bind="mConv">–</span></div>
+    <!-- ===== PERFIL DEL VENDEDOR (#vendedor/<id>) ===== -->
+    <section data-view="vendedor" aria-labelledby="t-vendedor">
+      <div class="topbar">
+        <a href="#equipo" class="icon-btn" aria-label="Volver a Equipo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#11131b" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+        <label class="search pill"><span class="sr-only">Buscar cliente</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5d6578" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar cliente de este vendedor…" data-filter="vendedor"></label>
       </div>
       <div class="grid g3">
-        <section class="card span2"><div class="row-between"><h2 class="h2">Sus leads</h2><button class="btn btn-outline btn-sm" type="button" data-action="csv-member">Descargar CSV</button></div><div data-list="memberLeads" style="display:flex;flex-direction:column;gap:10px"></div></section>
-        <section class="card"><h2 class="h2">Cómo la encuentran</h2><p class="small" style="font-size:13px">Visitas según cómo abrieron su tarjeta.</p><div data-list="memberOrigin" style="display:flex;flex-direction:column;gap:10px"></div></section>
+        <section class="seller-hero span2">
+          <div class="seller-photo" data-bind-photo="vPhoto"><span data-bind="vInitials">–</span></div>
+          <div class="seller-text">
+            <span class="eyebrow" style="color:var(--purple-ink)">Perfil del vendedor</span>
+            <h1 class="h1" id="t-vendedor" style="font-size:34px" data-bind="vName">–</h1>
+            <span style="font-size:14px;color:var(--ink-2)" data-bind="vRole">–</span>
+          </div>
+          <div class="seller-kpis">
+            <div><span>Visitas a su tarjeta</span><b data-bind="vVisits">–</b></div>
+            <div><span>Clientes activos</span><b data-bind="vActive">–</b></div>
+            <div><span>Conversión</span><b data-bind="vConv">–</b></div>
+            <div><span>Ganados</span><b data-bind="vWon">–</b></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;position:relative">
+            <a class="btn btn-dark btn-sm" data-bind-href="vCardUrl" href="#" target="_blank" rel="noopener">Ver su tarjeta</a>
+            <a class="btn btn-sm" style="background:#fff;color:var(--ink)" data-bind-href="vEditUrl" href="#">Editar tarjeta</a>
+          </div>
+        </section>
+        <section class="card">
+          <div class="row-between"><h2 class="h2" style="font-size:18px">Próximos seguimientos</h2><a href="#agenda" class="round-link" aria-label="Abrir agenda"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+          <div data-list="vNext" style="display:flex;flex-direction:column;gap:8px"></div>
+        </section>
+        <section class="card span2" style="padding:22px 0 8px">
+          <div class="row-between" style="padding:0 22px"><h2 class="h2" style="font-size:18px">Historial con clientes</h2></div>
+          <div class="table-wrap"><table style="min-width:640px">
+            <thead><tr><th>Fecha</th><th>Cliente</th><th>Motivo</th><th>Resultado</th><th>Estado</th></tr></thead>
+            <tbody data-list="vHistory"></tbody>
+          </table></div>
+        </section>
+        <section class="card card-dark">
+          <div class="row-between"><h2 class="h2" style="font-size:18px">Clientes en curso</h2><a href="#clientes" style="color:var(--lime);font-size:13px;font-weight:700">Ver todos</a></div>
+          <div data-list="vInProgress" style="display:flex;flex-direction:column;gap:0"></div>
+        </section>
       </div>
+    </section>
+
+    <!-- ===== CARTERA DE CLIENTES ===== -->
+    <section data-view="clientes" aria-labelledby="t-clientes">
+      <header class="page-head">
+        <div><span class="eyebrow"><span data-bind="orgName">–</span> · Cartera de clientes</span><h1 class="h1" id="t-clientes">Cada cliente, en qué paso está.</h1></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn btn-outline" type="button" data-action="csv-leads">Descargar CSV</button></div>
+      </header>
+      <section class="card" style="padding:0;overflow:hidden;gap:0">
+        <div class="clients-toolbar">
+          <div class="person"><div class="avatar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a2fd6" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg></div><div><b style="font-size:17px">Clientes del equipo</b><small data-bind="clientsSummary">–</small></div></div>
+          <div class="seg" role="tablist" aria-label="Filtrar clientes" data-client-tabs>
+            <button type="button" role="tab" data-ctab="todos" aria-selected="true">Todos <span data-bind="cTodos">–</span></button>
+            <button type="button" role="tab" data-ctab="hoy" aria-selected="false">Hoy <span data-bind="cHoy">–</span></button>
+            <button type="button" role="tab" data-ctab="seguimiento" aria-selected="false">Seguimiento <span data-bind="cSeg">–</span></button>
+            <button type="button" role="tab" data-ctab="atrasado" aria-selected="false">Atrasados <span data-bind="cAtr">–</span></button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <label class="search" style="flex:0 1 220px;min-height:40px"><span class="sr-only">Buscar cliente</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5d6578" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar cliente" data-filter="clientes"></label>
+            <label><span class="sr-only">Vendedor</span><select class="select" data-filter="clientesVendedor"><option value="">Todos los vendedores</option></select></label>
+          </div>
+        </div>
+        <div class="table-wrap"><table style="min-width:900px">
+          <thead><tr><th>Cliente</th><th>Vendedor</th><th>Último contacto</th><th>Próximo paso</th><th>Avance</th><th>Estado</th></tr></thead>
+          <tbody data-list="clientRows"></tbody>
+        </table></div>
+        <div class="row-between small" style="padding:14px 20px;border-top:1px solid var(--line)"><span>Avance: Nuevo → Contactado → Propuesta → Ganado</span><a href="#leads" style="font-weight:700">Cambiar el estado de un cliente</a></div>
+      </section>
+    </section>
+
+    <!-- ===== AGENDA DEL EQUIPO ===== -->
+    <section data-view="agenda" aria-labelledby="t-agenda">
+      <header class="page-head">
+        <div><span class="eyebrow"><span data-bind="orgName">–</span> · Agenda del equipo</span><h1 class="h1" id="t-agenda">La semana de tu equipo.</h1></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+          <label><span class="sr-only">Vendedor</span><select class="select pill" data-filter="agendaVendedor"><option value="">Todo el equipo</option></select></label>
+          <div class="week-nav"><button type="button" data-week="-1" aria-label="Semana anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#11131b" stroke-width="2.4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b data-bind="weekLabel">–</b><button type="button" data-week="1" aria-label="Semana siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#11131b" stroke-width="2.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        </div>
+      </header>
+      <div class="stat-pills">
+        <div><span class="ico" style="background:#f1f2f6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#11131b" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><b data-bind="wTotal">–</b><span>seguimientos<br>esta semana</span></div>
+        <div><span class="ico" style="background:var(--lime)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#11131b" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg></span><b data-bind="wCalls">–</b><span>llamadas</span></div>
+        <div><span class="ico" style="background:#d9d1ff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a2fd6" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7"/></svg></span><b data-bind="wMeet">–</b><span>reuniones</span></div>
+        <div><span class="ico" style="background:var(--ok-bg)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d5c14" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><b data-bind="wDone">–</b><span data-bind="wDoneLabel">hechos</span></div>
+      </div>
+      <section class="card" style="padding:16px"><div class="table-wrap"><div class="week-grid" data-list="weekGrid"></div></div></section>
+      <div class="legend"><b>Tocá un seguimiento para ver el detalle.</b><span><i style="background:var(--lime)"></i>Llamada</span><span><i style="background:var(--purple)"></i>Reunión</span><span><i style="background:var(--ink)"></i>WhatsApp o email</span><span><i style="background:#b4261a"></i>Atrasado</span></div>
     </section>
 
     <!-- ===== LEADS ===== -->
@@ -207,7 +278,8 @@
 <nav class="bottom-nav" aria-label="Secciones">
   <a href="#resumen" data-nav="resumen">Resumen</a>
   <a href="#equipo" data-nav="equipo">Equipo</a>
-  <a href="#leads" data-nav="leads">Leads</a>
+  <a href="#clientes" data-nav="clientes">Clientes</a>
+  <a href="#agenda" data-nav="agenda">Agenda</a>
   <a href="#contactos" data-nav="contactos">Contactos</a>
   <a href="#embudo" data-nav="embudo">Embudo</a>
 </nav>
@@ -258,11 +330,39 @@
   </form>
 </dialog>
 
+
+<!-- ===== Panel: detalle de un seguimiento ===== -->
+<div class="drawer-backdrop" data-drawer-close hidden></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="det-titulo" data-drawer hidden>
+  <div class="row-between" style="align-items:flex-start;flex-wrap:nowrap">
+    <div style="display:flex;flex-direction:column;gap:6px"><span class="chip" data-det="tipo">–</span><h2 id="det-titulo" class="h2" style="font-size:26px" data-det="cliente">–</h2><span class="small" style="font-size:13px;color:var(--ink-2)" data-det="interes">–</span></div>
+    <button class="icon-btn" type="button" data-drawer-close aria-label="Cerrar detalle" style="border:0;background:#f1f2f6">✕</button>
+  </div>
+  <div class="grid g2" style="gap:8px">
+    <div class="det-box"><small>HORARIO</small><b data-det="horario">–</b></div>
+    <div class="det-box"><small>DÓNDE</small><b data-det="lugar">–</b></div>
+    <div class="det-box" style="grid-column:span 2;flex-direction:row;align-items:center;gap:10px"><span class="avatar" style="width:32px;height:32px;border-radius:999px;font-size:11px" data-det="vendIni">–</span><span style="display:flex;flex-direction:column"><small>VENDEDOR</small><a data-det-href="vendHref" href="#" data-det="vendedor" style="font-weight:700;color:var(--ink)">–</a></span></div>
+  </div>
+  <section class="det-sec"><h3>DE QUÉ HABLARON</h3><p data-det="resumen">–</p></section>
+  <section class="det-sec"><h3>ESPECIFICACIONES</h3><div class="det-specs" data-det-list="specs"></div></section>
+  <section class="det-sec"><h3>TEMAS A TRATAR</h3><div data-det-list="temas" style="display:flex;flex-direction:column;gap:8px"></div></section>
+  <section class="det-next"><small>PRÓXIMA ACCIÓN</small><b data-det="proxima">–</b></section>
+  <span class="small" data-det="cargado">–</span>
+  <form class="det-resched" data-resched hidden><label class="field" style="flex:1">Nueva fecha y hora<input type="datetime-local" name="inicio" required></label><button class="btn btn-dark" type="submit">Guardar</button></form>
+  <div class="grid g2" style="gap:8px;margin-top:auto">
+    <button class="btn btn-dark" type="button" data-det-action="hecho">Marcar como hecha</button>
+    <button class="btn btn-outline" type="button" data-det-action="reprogramar">Reprogramar</button>
+    <a class="btn btn-outline" style="border-color:#c9cdd8" data-det-href="tel" href="#">Llamar</a>
+    <a class="btn btn-outline" style="border-color:#c9cdd8" data-det-href="wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</aside>
+
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
 <script src="supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/app.js"></script>
+<script src="js/seguimiento.js"></script>
 </body>
 </html>
