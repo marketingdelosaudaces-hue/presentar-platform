@@ -3,6 +3,22 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/demo-empresas",
+      "destination": "/api/demo-empresas?view=login"
+    },
+    {
+      "source": "/demo-empresas/panel",
+      "destination": "/api/demo-empresas?view=panel"
+    },
+    {
+      "source": "/demo-empresas/tarjeta",
+      "destination": "/api/demo-empresas?view=tarjeta"
+    },
+    {
+      "source": "/demo-empresas/salir",
+      "destination": "/api/demo-empresas?view=salir"
+    },
+    {
       "source": "/compartir/:slug",
       "destination": "/api/tarjeta-inicio?share=1&publicLink=1&slug=:slug"
     },
@@ -43,6 +59,9 @@
     }
   ],
   "functions": {
+    "api/demo-empresas.js": {
+      "includeFiles": "empresas.html"
+    },
     "api/tarjeta-inicio.js": {
       "includeFiles": "templates/tarjeta.html"
     }
