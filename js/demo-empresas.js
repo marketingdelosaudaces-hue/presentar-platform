@@ -41,6 +41,8 @@
   ].map(([nombre, empresa, interes, estado, offset, index, formulario], i) => ({
     id: 'cliente-' + (i + 1), usuario: team[index].id, nombre, empresa, interes, estado,
     origen: formulario ? 'Formulario de tarjeta' : 'Carga manual', fecha: date(offset),
+    email: i === 11 ? '' : nombre.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ /g, '.') + '@example.com',
+    telefono: i === 11 ? '' : '+54 000 000-' + String(i + 1).padStart(4, '0'),
     formulario
   }));
 

@@ -191,6 +191,11 @@ body.is-loading .loader{display:grid}
 .clients-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
 .clients-toolbar .seg span{margin-left:4px;font-weight:500;color:var(--muted)}
 .clients-toolbar .seg button[aria-selected="true"] span{color:var(--lime)}
+.client-identity{align-items:flex-start}
+.client-info{min-width:0;max-width:200px;overflow-wrap:anywhere}
+.client-details{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;margin:7px 0 0;font-size:12px;color:var(--ink-2)}
+.client-details dt{color:var(--muted)}
+.client-details dd{margin:0}
 .select{min-height:40px;padding:0 10px;border:1.5px solid #c9cdd8;border-radius:12px;background:#fff;font-size:13px}
 .select.pill{min-height:44px;border-radius:999px;font-size:14px}
 .avatar.round{border-radius:999px}

@@ -68,18 +68,33 @@ const pasos = (n, ganado) => `<div class="steps${ganado ? ' won' : ''}">${[1, 2,
 /* ---------- Cartera de clientes ---------- */
 let tabClientes = 'todos';
 function renderClientes() {
-  const q = norm($('[data-filter="clientes"]').value), vend = $('[data-filter="clientesVendedor"]').value;
+  const q = norm($('[data-filter="clientes"]').value.trim()), vend = $('[data-filter="clientesVendedor"]').value;
+  const telefono = /^[+\d\s().-]+$/.test(q) ? q.replace(/\D/g, '') : '';
   const base = DATA.clients.filter(l => !vend || l.memberId === vend).map(l => ({ l, e: estadoCliente(l) }));
   const cuenta = t => base.filter(x => t === 'todos' || x.e.tab === t).length;
   bind('cTodos', cuenta('todos')); bind('cHoy', cuenta('hoy')); bind('cSeg', cuenta('seguimiento')); bind('cAtr', cuenta('atrasado'));
   bind('clientsLate', DATA.clients.map(estadoCliente).filter(e => e.tab === 'atrasado').length || '');
   bind('clientsSummary', `${DATA.clients.filter(l => l.status !== 'Ganado' && l.status !== 'Perdido').length} activos · ${DATA.members.length} vendedor${DATA.members.length === 1 ? '' : 'es'}`);
-  const filas = base.filter(x => (tabClientes === 'todos' || x.e.tab === tabClientes) && norm([x.l.name, x.l.company, x.l.interest].join(' ')).includes(q))
+  const filas = base.filter(({ l, e }) => {
+    if (tabClientes !== 'todos' && e.tab !== tabClientes) return false;
+    const datos = norm([l.name, l.company, l.interest, l.email, l.phone].join(' '));
+    return datos.includes(q) || (telefono && l.phone.replace(/\D/g, '').includes(telefono));
+  })
     .sort((a, b) => (a.e.siguiente?.start || 9e15) - (b.e.siguiente?.start || 9e15));
   $('[data-list="clientRows"]').innerHTML = filas.map(({ l, e }, i) => {
     const m = memberById(l.memberId) || {};
+    const subtitulo = l.interest || (!l.company.trim() && l.source);
     return `<tr>
-      <td><div class="person"><div class="avatar round${i === 0 && e.tab === 'hoy' ? ' strong' : ''}">${esc(iniciales(l.name))}</div><div><b>${esc(l.name)}</b><small>${esc(l.interest || l.company || l.source)}</small></div></div></td>
+      <td><div class="person client-identity">
+        <div class="avatar round${i === 0 && e.tab === 'hoy' ? ' strong' : ''}">${esc(iniciales(l.name))}</div>
+        <div class="client-info"><b>${esc(l.name)}</b>${subtitulo ? `<small>${esc(subtitulo)}</small>` : ''}
+          <dl class="client-details">
+            <dt>Empresa</dt><dd>${esc(l.company.trim() || '—')}</dd>
+            <dt>Correo</dt><dd>${esc(l.email.trim() || '—')}</dd>
+            <dt>Teléfono</dt><dd>${esc(l.phone.trim() || '—')}</dd>
+          </dl>
+        </div>
+      </div></td>
       <td><a href="#vendedor/${esc(l.memberId)}" style="color:var(--ink);text-decoration:none">${esc(m.name || '—')}</a></td>
       <td style="color:var(--ink-2)">${!e.ultimo || !Number.isFinite(e.ultimo.getTime()) ? '—' : mismoDia(e.ultimo, new Date()) ? 'Hoy' : diaCorto(e.ultimo)}</td>
       <td style="font-weight:700"${e.proximoTarde ? ' class="late"' : ''}>${esc(e.proximoTexto)}</td>
