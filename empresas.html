@@ -164,14 +164,14 @@
             <button type="button" role="tab" data-ctab="seguimiento" aria-selected="false">Seguimiento <span data-bind="cSeg">–</span></button>
             <button type="button" role="tab" data-ctab="atrasado" aria-selected="false">Atrasados <span data-bind="cAtr">–</span></button>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <label class="search" style="flex:0 1 280px;min-height:40px"><span class="sr-only">Buscar cliente por nombre, empresa, correo o teléfono</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5d6578" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Nombre, empresa, correo o teléfono" data-filter="clientes"></label>
+          <div class="clients-filters">
+            <label class="search"><span class="sr-only">Buscar cliente por nombre, empresa, correo o teléfono</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5d6578" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Nombre, empresa, correo o teléfono" data-filter="clientes"></label>
             <label><span class="sr-only">Vendedor</span><select class="select" data-filter="clientesVendedor"><option value="">Todos los vendedores</option></select></label>
           </div>
         </div>
-        <div class="table-wrap"><table style="min-width:900px">
-          <thead><tr><th>Cliente</th><th>Vendedor</th><th>Último contacto</th><th>Próximo paso</th><th>Avance</th><th>Estado</th></tr></thead>
-          <tbody data-list="clientRows"></tbody>
+        <div class="table-wrap clients-table-wrap"><table class="clients-table" role="table" aria-label="Clientes del equipo">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Cliente</th><th scope="col" role="columnheader">Vendedor</th><th scope="col" role="columnheader">Último contacto</th><th scope="col" role="columnheader">Próximo paso</th><th scope="col" role="columnheader">Avance</th><th scope="col" role="columnheader">Estado</th></tr></thead>
+          <tbody role="rowgroup" data-list="clientRows"></tbody>
         </table></div>
         <div class="row-between small" style="padding:14px 20px;border-top:1px solid var(--line)"><span>Avance: Nuevo → Contactado → Propuesta → Ganado</span><a href="#leads" style="font-weight:700">Ver estados de los clientes</a></div>
       </section>

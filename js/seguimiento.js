@@ -84,8 +84,8 @@ function renderClientes() {
   $('[data-list="clientRows"]').innerHTML = filas.map(({ l, e }, i) => {
     const m = memberById(l.memberId) || {};
     const subtitulo = l.interest || (!l.company.trim() && l.source);
-    return `<tr>
-      <td><div class="person client-identity">
+    return `<tr role="row">
+      <td role="cell"><div class="person client-identity">
         <div class="avatar round${i === 0 && e.tab === 'hoy' ? ' strong' : ''}">${esc(iniciales(l.name))}</div>
         <div class="client-info"><b>${esc(l.name)}</b>${subtitulo ? `<small>${esc(subtitulo)}</small>` : ''}
           <dl class="client-details">
@@ -95,12 +95,12 @@ function renderClientes() {
           </dl>
         </div>
       </div></td>
-      <td><a href="#vendedor/${esc(l.memberId)}" style="color:var(--ink);text-decoration:none">${esc(m.name || '—')}</a></td>
-      <td style="color:var(--ink-2)">${!e.ultimo || !Number.isFinite(e.ultimo.getTime()) ? '—' : mismoDia(e.ultimo, new Date()) ? 'Hoy' : diaCorto(e.ultimo)}</td>
-      <td style="font-weight:700"${e.proximoTarde ? ' class="late"' : ''}>${esc(e.proximoTexto)}</td>
-      <td><div class="steps-wrap">${pasos(e.avance, l.status === 'Ganado')}<span class="small">${e.avance}/4</span></div></td>
-      <td><span class="chip ${e.chip[1]}">${e.chip[0]}</span></td></tr>`;
-  }).join('') || `<tr><td colspan="6" style="padding:40px;text-align:center;color:var(--muted)">No hay clientes en esta vista.</td></tr>`;
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Vendedor</span><a href="#vendedor/${esc(l.memberId)}" style="color:var(--ink);text-decoration:none">${esc(m.name || '—')}</a></td>
+      <td role="cell" style="color:var(--ink-2)"><span class="client-cell-label" aria-hidden="true">Último contacto</span>${!e.ultimo || !Number.isFinite(e.ultimo.getTime()) ? '—' : mismoDia(e.ultimo, new Date()) ? 'Hoy' : diaCorto(e.ultimo)}</td>
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Próximo paso</span><strong${e.proximoTarde ? ' class="late"' : ''}>${esc(e.proximoTexto)}</strong></td>
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Avance</span><div class="steps-wrap">${pasos(e.avance, l.status === 'Ganado')}<span class="small">${e.avance}/4</span></div></td>
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Estado</span><span class="chip ${e.chip[1]}">${e.chip[0]}</span></td></tr>`;
+  }).join('') || `<tr role="row"><td role="cell" colspan="6" class="clients-empty">No hay clientes en esta vista.</td></tr>`;
 }
 
 /* ---------- Perfil del vendedor ---------- */

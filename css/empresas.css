@@ -188,14 +188,55 @@ body.is-loading .loader{display:grid}
 .inprog-hl .steps i{background:rgba(17,19,27,.2)}.inprog-hl .steps i.on{background:var(--ink)}
 
 /* ===== Cartera de clientes ===== */
-.clients-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.main:has(>[data-view="clientes"].is-active){max-width:none}
+.clients-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding:22px 24px;border-bottom:1px solid var(--line)}
+.clients-toolbar .seg button{min-height:42px;font-size:14px}
 .clients-toolbar .seg span{margin-left:4px;font-weight:500;color:var(--muted)}
 .clients-toolbar .seg button[aria-selected="true"] span{color:var(--lime)}
-.client-identity{align-items:flex-start}
-.client-info{min-width:0;max-width:200px;overflow-wrap:anywhere}
-.client-details{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;margin:7px 0 0;font-size:12px;color:var(--ink-2)}
+.clients-filters{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:12px}
+.clients-filters .search{min-width:0;min-height:48px}
+.clients-filters .search input{min-width:0;font-size:15px}
+.clients-filters .select{width:100%;min-height:48px;font-size:15px}
+.clients-table-wrap{container:clients-table / inline-size}
+.clients-table{table-layout:fixed;font-size:15px}
+.clients-table th{padding:14px 12px;font-size:13px}
+.clients-table th:first-child{width:36%}
+.clients-table th:last-child{width:14%}
+.clients-table td{padding:20px 12px;overflow-wrap:anywhere}
+.clients-table :is(th,td):first-child{padding-left:24px}
+.clients-table :is(th,td):last-child{padding-right:24px}
+.client-identity{align-items:flex-start;gap:14px}
+.client-info{min-width:0;flex:1}
+.client-info b{font-size:18px}
+.client-info small{margin-top:2px;font-size:14px}
+.client-details{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--ink-2)}
 .client-details dt{color:var(--muted)}
 .client-details dd{margin:0}
+.client-cell-label{display:none}
+.clients-table .chip{font-size:13px;white-space:normal}
+.clients-table .clients-empty{padding:40px;text-align:center;color:var(--muted)}
+@container clients-table (max-width: 990px){
+  .clients-table,.clients-table tbody{display:block}
+  .clients-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .clients-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:20px 24px}
+  .clients-table tbody tr+tr{border-top:1px solid var(--line)}
+  .clients-table tbody td{padding:0;border:0;min-width:0}
+  .clients-table tbody td:first-child{grid-column:1/-1;padding:0 0 12px;border-bottom:1px solid var(--line)}
+  .clients-table tbody td.clients-empty{padding:20px 0;border:0}
+  .client-cell-label{display:block;margin-bottom:4px;color:var(--muted);font-size:13px;font-weight:600}
+  .clients-table .steps{max-width:100%}
+}
+@media (max-width:560px){
+  .clients-toolbar{padding:16px}
+  .clients-filters>*{flex-basis:100%;min-width:0}
+  .clients-filters .search input::placeholder{font-size:13px}
+  .clients-table tbody tr{padding:16px}
+  .client-identity{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px}
+  .client-info{display:contents}
+  .client-info b{grid-column:2;align-self:center}
+  .client-info small{grid-column:2}
+  .client-details{grid-column:1/-1}
+}
 .select{min-height:40px;padding:0 10px;border:1.5px solid #c9cdd8;border-radius:12px;background:#fff;font-size:13px}
 .select.pill{min-height:44px;border-radius:999px;font-size:14px}
 .avatar.round{border-radius:999px}
