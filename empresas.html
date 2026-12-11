@@ -97,14 +97,13 @@
     <section data-view="equipo" aria-labelledby="t-equipo">
       <header class="page-head">
         <div><span class="eyebrow"><span data-bind="orgName">–</span> · Equipo</span><h1 class="h1" id="t-equipo">Tu equipo y sus tarjetas.</h1><p class="lead" data-bind="teamSummary">–</p></div>
-        <button class="btn btn-dark" type="button" data-open="dlg-sumar">+ Sumar integrante</button>
       </header>
       <div style="display:flex;flex-wrap:wrap;gap:10px">
         <label class="search"><span class="sr-only">Buscar integrante</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5d6578" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar por nombre o cargo" data-filter="team"></label>
       </div>
       <div class="grid g3" data-list="teamCards"></div>
       <section class="card row-between" style="flex-direction:row">
-        <div><strong>Cuenta de gerencia</strong><p class="small" style="font-size:13px;margin-top:2px">Ve todo el panel, no tiene tarjeta y no cuenta en las métricas ni en el plan.</p></div>
+        <div><strong>Cuenta de gerencia</strong><p class="small" style="font-size:13px;margin-top:2px">Consulta la cartera y la actividad del equipo. Los vendedores actualizan sus clientes y seguimientos desde su app.</p></div>
       </section>
     </section>
 
@@ -130,7 +129,6 @@
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;position:relative">
             <a class="btn btn-dark btn-sm" data-bind-href="vCardUrl" href="#" target="_blank" rel="noopener">Ver su tarjeta</a>
-            <a class="btn btn-sm" style="background:#fff;color:var(--ink)" data-bind-href="vEditUrl" href="#">Editar tarjeta</a>
           </div>
         </section>
         <section class="card">
@@ -175,7 +173,7 @@
           <thead><tr><th>Cliente</th><th>Vendedor</th><th>Último contacto</th><th>Próximo paso</th><th>Avance</th><th>Estado</th></tr></thead>
           <tbody data-list="clientRows"></tbody>
         </table></div>
-        <div class="row-between small" style="padding:14px 20px;border-top:1px solid var(--line)"><span>Avance: Nuevo → Contactado → Propuesta → Ganado</span><a href="#leads" style="font-weight:700">Cambiar el estado de un cliente</a></div>
+        <div class="row-between small" style="padding:14px 20px;border-top:1px solid var(--line)"><span>Avance: Nuevo → Contactado → Propuesta → Ganado</span><a href="#leads" style="font-weight:700">Ver estados de los clientes</a></div>
       </section>
     </section>
 
@@ -217,7 +215,7 @@
       </div>
       <section class="card" style="padding:0;overflow:hidden">
         <div class="table-wrap" style="position:relative"><table style="min-width:860px">
-          <thead><tr><th>Lead</th><th>Cómo llegó</th><th>Captado por</th><th>Fecha</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead>
+          <thead><tr><th>Lead</th><th>Cómo llegó</th><th>Captado por</th><th>Fecha</th><th>Estado</th></tr></thead>
           <tbody data-list="leadRows"></tbody>
         </table></div>
       </section>
@@ -284,32 +282,6 @@
   <a href="#embudo" data-nav="embudo">Embudo</a>
 </nav>
 
-<!-- ===== Modal: Sumar integrante ===== -->
-<dialog id="dlg-sumar" aria-labelledby="t-sumar">
-  <form class="modal" method="dialog" data-form="invite">
-    <div class="row-between" style="align-items:flex-start;flex-wrap:nowrap">
-      <div style="display:flex;flex-direction:column;gap:6px"><span class="eyebrow">Equipo · <span data-bind="planUsageText">–</span></span><h2 class="h1" id="t-sumar" style="font-size:30px">Sumá un integrante.</h2><p class="lead" style="font-size:15px">La solicitud llega a Administración para activar su cuenta.</p></div>
-      <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
-    </div>
-    <div class="grid g2" style="gap:14px">
-      <label class="field">Nombre y apellido<input name="nombre" required autocomplete="name" placeholder="Ej.: Martina López"></label>
-      <label class="field">Email<input name="email" type="email" required autocomplete="email" placeholder="nombre@empresa.com"></label>
-      <label class="field">Cargo<input name="cargo" placeholder="Ej.: Asesora comercial"></label>
-      <label class="field">Rol en el panel<select name="rol"><option value="integrante">Integrante (tiene tarjeta)</option><option value="empresa_gerencia">Gerencia (ve el panel, sin tarjeta)</option></select></label>
-    </div>
-    <fieldset><legend>Tarjeta física</legend>
-      <label class="check"><input type="radio" name="tarjeta" value="nueva" checked>Pedir una tarjeta nueva con el diseño de la empresa</label>
-      <label class="check"><input type="radio" name="tarjeta" value="existente">Ya tiene una tarjeta (la vinculo con el código)</label>
-      <label class="check"><input type="radio" name="tarjeta" value="digital">Solo perfil digital por ahora</label>
-    </fieldset>
-    <label class="check" style="align-items:flex-start;color:var(--ink-2)"><input type="checkbox" name="copiarEmpresa" checked style="margin-top:2px">Copiar los datos de la empresa (dirección, horarios, redes y catálogo) a su tarjeta</label>
-    <div class="row-between" style="padding-top:6px;border-top:1px solid var(--line)">
-      <span></span>
-      <div style="display:flex;gap:8px"><button class="btn btn-outline" type="button" data-close>Cancelar</button><button class="btn btn-dark" type="submit" value="ok">Enviar invitación</button></div>
-    </div>
-  </form>
-</dialog>
-
 <!-- ===== Modal: Descargar reporte ===== -->
 <dialog id="dlg-reporte" aria-labelledby="t-rep" style="width:min(560px,calc(100% - 32px))">
   <form class="modal" method="dialog" data-form="report">
@@ -348,13 +320,6 @@
   <section class="det-sec"><h3>TEMAS A TRATAR</h3><div data-det-list="temas" style="display:flex;flex-direction:column;gap:8px"></div></section>
   <section class="det-next"><small>PRÓXIMA ACCIÓN</small><b data-det="proxima">–</b></section>
   <span class="small" data-det="cargado">–</span>
-  <form class="det-resched" data-resched hidden><label class="field" style="flex:1">Nueva fecha y hora<input type="datetime-local" name="inicio" required></label><button class="btn btn-dark" type="submit">Guardar</button></form>
-  <div class="grid g2" style="gap:8px;margin-top:auto">
-    <button class="btn btn-dark" type="button" data-det-action="hecho">Marcar como hecha</button>
-    <button class="btn btn-outline" type="button" data-det-action="reprogramar">Reprogramar</button>
-    <a class="btn btn-outline" style="border-color:#c9cdd8" data-det-href="tel" href="#">Llamar</a>
-    <a class="btn btn-outline" style="border-color:#c9cdd8" data-det-href="wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-  </div>
 </aside>
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>

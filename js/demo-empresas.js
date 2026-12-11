@@ -1,7 +1,7 @@
 (() => {
   const { company, team } = JSON.parse(document.getElementById('demo-equipo').textContent);
   const base = '/demo-empresas';
-  const memoryKey = 'presentar-demo-horizonte-v1';
+  const eventsKey = 'presentar-demo-horizonte-eventos';
   const organizer = { id: 'horizonte-demo', nombre: company };
   const person = { id: 'gerencia-demo', nombre: 'Valentina' };
   const zone = 'America/Argentina/Buenos_Aires';
@@ -12,7 +12,7 @@
     zonaHoraria: zone,
     diasAtraso: 3,
     avancePorEstado: { Nuevo: 1, Contactado: 2, Oportunidad: 3, Ganado: 4, Perdido: 2 },
-    rutas: { tarjetaPublica: publicCard, editorEquipo: () => null }
+    rutas: { tarjetaPublica: publicCard }
   });
 
   const now = new Date();
@@ -41,7 +41,7 @@
   ].map(([nombre, empresa, interes, estado, offset, index, formulario], i) => ({
     id: 'cliente-' + (i + 1), usuario: team[index].id, nombre, empresa, interes, estado,
     origen: formulario ? 'Formulario de tarjeta' : 'Carga manual', fecha: date(offset),
-    formulario, rawStatus: estado
+    formulario
   }));
 
   function followup(leadIndex, start, type, done = false) {
@@ -56,13 +56,12 @@
       specs: leadIndex === 0 ? [{ k: 'Alcance', v: 'Dos sucursales' }, { k: 'Modalidad', v: 'Implementación por etapas' }] : [],
       topics: leadIndex === 0 ? ['Confirmar fechas', 'Revisar opciones con el equipo del cliente'] : [],
       next: leadIndex === 0 ? 'Enviar la propuesta con dos alternativas.' : 'Confirmar el próximo contacto.',
-      done, version: start, completedAt: done ? start : null, eventAt: done ? start : null
+      done, completedAt: done ? start : null
     };
   }
 
   function initial() {
     return {
-      day: today,
       contacts,
       follows: [
         followup(0, date(0, '15:00'), 'reunion'),
@@ -77,21 +76,13 @@
         followup(10, date(monday + 4, '16:00'), 'llamada'),
         followup(11, date(monday + 5, '11:00'), 'email'),
         followup(0, date(-2, '10:00'), 'llamada', true)
-      ],
-      events: false
+      ]
     };
   }
 
-  function restore() {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(memoryKey) || 'null');
-      if (saved?.day === today && Array.isArray(saved.contacts) && Array.isArray(saved.follows)) return saved;
-    } catch {}
-    return initial();
-  }
-  const sample = restore();
+  const sample = initial();
   function persist() {
-    try { sessionStorage.setItem(memoryKey, JSON.stringify(sample)); }
+    try { sessionStorage.setItem(eventsKey, "1"); }
     catch {}
   }
 
@@ -122,32 +113,15 @@
         agendaAvailable: true
       };
     },
-    async cambiarEstadoLead(id, label) {
-      const contact = sample.contacts.find(row => row.id === id);
-      if (!contact) throw Error('El cliente de prueba ya no está disponible.');
-      contact.estado = label;
-      contact.rawStatus = label;
-      persist();
+    async avisarme() { persist(); },
+    async intereses() {
+      try { return sessionStorage.getItem(eventsKey) === '1' ? ['eventos'] : []; }
+      catch { return []; }
     },
-    async cambiarSeguimiento(followup, operation, start) {
-      const item = sample.follows.find(row => row.id === followup.id);
-      if (!item) throw Error('El seguimiento de prueba ya no está disponible.');
-      const version = new Date().toISOString();
-      if (operation === 'reschedule') item.start = start.toISOString();
-      item.done = operation === 'complete';
-      item.version = version;
-      item.completedAt = item.done ? version : null;
-      item.eventAt = item.completedAt;
-      persist();
-      return version;
-    },
-    async invitar() {},
-    async avisarme() { sample.events = true; persist(); },
-    async intereses() { return sample.events ? ['eventos'] : []; },
     async cerrarSesion() {
       const response = await fetch(base + '/salir', { method: 'POST' });
       if (!response.ok) throw Error('No se pudo cerrar la demo.');
-      try { sessionStorage.removeItem(memoryKey); } catch {}
+      try { sessionStorage.removeItem(eventsKey); } catch {}
       location.assign(base);
     }
   });

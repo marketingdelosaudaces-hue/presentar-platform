@@ -236,7 +236,6 @@ body.is-loading .loader{display:grid}
 .det-specs div:first-child{border-top:0}.det-specs span{color:var(--muted)}.det-specs b{text-align:right}
 .det-next{padding:14px;border-radius:16px;background:var(--lime);display:flex;flex-direction:column;gap:4px}
 .det-next small{color:var(--ink);font-weight:800;letter-spacing:.06em}.det-next b{font-size:15px}
-.det-resched{display:flex;gap:8px;align-items:flex-end}
 @media (max-width:900px){
   .seller-photo{position:relative;right:auto;width:96px;height:96px;border-radius:24px;font-size:32px}
   .seller-text,.seller-kpis{max-width:none}
@@ -245,5 +244,4 @@ body.is-loading .loader{display:grid}
 }
 .chip-muted{background:#f1f2f6;color:var(--muted)}
 .chip-outline{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
-.det-resched[hidden]{display:none}
 .drawer .chip{align-self:flex-start}

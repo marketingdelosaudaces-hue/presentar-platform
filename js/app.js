@@ -52,14 +52,13 @@ async function cargar(dias) {
       saved: guardados.filter(row => row.usuario === user.id).length, leads: lp.length,
       opps: lp.filter(row => row.estado === 'Oportunidad').length, won: lp.filter(row => row.estado === 'Ganado').length,
       status: user.activo ? 'Activa' : 'Pausada',
-      cardUrl: slug ? CFG.rutas.tarjetaPublica(slug, user.tarjeta.alias) : null,
-      editUrl: slug ? CFG.rutas.editorEquipo(user.id) : null
+      cardUrl: slug ? CFG.rutas.tarjetaPublica(slug, user.tarjeta.alias) : null
     };
   });
 
   const asLead = row => ({
     ...toContact(row), id: String(row.id), email: row.email || '', phone: row.telefono || '',
-    source: row.origen || 'Formulario', status: row.estado, rawStatus: row.rawStatus,
+    source: row.origen || 'Formulario', status: row.estado,
     interest: row.interes || '', createdAt: row.fecha, formulario: row.formulario
   });
   const visitsByDay = new Map();
@@ -107,7 +106,6 @@ const daysSince = iso => iso ? Math.max(0, (Date.parse(diaISO(Date.now())) - Dat
 const memberById = id => DATA.members.find(m => m.id === id);
 function toast(msg) { const t = $('[data-toast]'); ($('dialog[open]') || $('[data-drawer]:not([hidden])') || document.body).append(t); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
 const STATUS_CHIP = { Nuevo: 'chip-new', Contactado: 'chip-soft', Oportunidad: 'chip-dark', Ganado: 'chip-ok', Perdido: '' };
-const STATUSES = ['Nuevo', 'Contactado', 'Oportunidad', 'Ganado', 'Perdido'];
 const avatar = m => `<div class="avatar">${m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.initials)}</div>`;
 
 /* ===== Cálculos ===== */
@@ -140,7 +138,6 @@ function render() {
   bindWidth('oppsBarPct', (t.visits ? t.opps / t.visits * 100 : 0) + '%');
   bind('leadsNew', DATA.leads.filter(l => l.status === 'Nuevo').length);
   bind('planName', DATA.plan.name); bind('planPriceText', DATA.plan.priceText);
-  bind('planUsageText', `${seatsUsed} tarjeta${seatsUsed === 1 ? '' : 's'} en uso`);
   bind('planUsageShort', seatsUsed);
   bindWidth('planUsagePct', seatsTotal ? Math.min(100, seatsUsed / seatsTotal * 100) + '%' : '0%');
   const active = DATA.members.filter(m => m.status === 'Activa').length;
@@ -181,7 +178,6 @@ function renderTeam() {
       ${p.length ? `<span style="font-size:13px;color:var(--alert);font-weight:600">${p.length} lead${p.length > 1 ? 's' : ''} sin contactar hace ${daysSince(p[0].date)} días</span>` : '<span class="small" style="font-size:13px">Sin leads pendientes.</span>'}
       <a class="btn btn-purple" href="#vendedor/${esc(m.id)}">Ver actividad</a></article>`;
   });
-  if (DATA.plan.seatsTotal == null || DATA.plan.seatsUsed < DATA.plan.seatsTotal) cards.push(`<button type="button" class="card dashed span2" data-open="dlg-sumar"><span class="empty-icon" style="width:56px;height:56px;border-radius:999px" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#11131b" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span><strong style="font-size:20px">Sumá a tu equipo</strong><span style="font-size:14px;color:var(--ink-2);max-width:380px">Cada integrante recibe su tarjeta y su perfil. Vos ves visitas, leads y seguimiento de todos en un solo lugar.</span></button>`);
   $('[data-list="teamCards"]').innerHTML = cards.join('') || '<p class="small">No encontramos integrantes con esa búsqueda.</p>';
 }
 
@@ -190,7 +186,7 @@ function leadCard(l) {
   return `<div style="padding:16px;border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px">
     <div class="row-between" style="align-items:flex-start"><div><b style="font-size:15px">${esc(l.name)}</b><div class="small">${esc(l.company || 'Sin empresa')} · ${esc(l.source)} · ${fmtDate(l.date)}</div></div><span class="chip ${STATUS_CHIP[l.status] || ''}">${esc(l.status)}</span></div>
     <span class="small" style="color:var(--ink-2)">Captado por ${esc(m.name || '—')}${l.status === 'Nuevo' && d >= 2 ? ` · sin contactar hace ${d} días` : ''}</span>
-    <div style="display:flex;gap:8px">${l.phone ? `<a class="btn btn-dark btn-sm" style="flex:1" href="tel:${esc(l.phone)}">Llamar</a>` : ''}${l.email ? `<a class="btn btn-outline btn-sm" style="flex:1" href="mailto:${esc(l.email)}">Email</a>` : ''}<a class="btn btn-outline btn-sm" style="flex:1" href="#leads">Ver en Leads</a></div></div>`;
+    <div style="display:flex;gap:8px"><a class="btn btn-outline btn-sm" style="flex:1" href="#leads">Ver en Leads</a></div></div>`;
 }
 
 let statusFilter = 'Todos';
@@ -206,9 +202,8 @@ function renderLeads() {
       <td><span class="chip chip-soft">${esc(l.source)}</span></td>
       <td><div class="person">${m.initials ? avatar(m).replace('class="avatar"', 'class="avatar" style="width:28px;height:28px;border-radius:8px;font-size:11px"') : ''}<span>${esc(m.name || '—')}</span></div></td>
       <td>${fmtDate(l.date)}${l.status === 'Nuevo' && d >= 2 ? `<div style="font-size:12px;color:var(--alert);font-weight:600">Sin contactar hace ${d} días</div>` : ''}</td>
-      <td><label><span class="sr-only">Estado de ${esc(l.name)}</span><select data-lead-status="${esc(l.id)}" class="chip ${STATUS_CHIP[l.status] || ''}" style="min-height:36px;border:1.5px solid var(--ink);padding:0 10px">${STATUSES.map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label></td>
-      <td style="text-align:right;white-space:nowrap">${l.phone ? `<a class="btn btn-dark btn-sm" href="tel:${esc(l.phone)}">Llamar</a> ` : ''}${l.email ? `<a class="btn btn-outline btn-sm" href="mailto:${esc(l.email)}">Email</a>` : ''}</td></tr>`;
-  }).join('') || `<tr><td colspan="6" style="padding:40px;text-align:center;color:var(--muted)">No hay leads ${statusFilter === 'Todos' ? 'con esa búsqueda' : 'en estado ' + statusFilter.toLowerCase()}.</td></tr>`;
+      <td><span class="chip ${STATUS_CHIP[l.status] || ''}">${esc(l.status)}</span></td></tr>`;
+  }).join('') || `<tr><td colspan="5" style="padding:40px;text-align:center;color:var(--muted)">No hay leads ${statusFilter === 'Todos' ? 'con esa búsqueda' : 'en estado ' + statusFilter.toLowerCase()}.</td></tr>`;
 }
 
 function renderContacts() {
@@ -289,48 +284,8 @@ document.addEventListener('click', e => {
     if (a.dataset.action.startsWith('csv')) { downloadCsv(a.dataset.action); return; }
   }
 });
-document.addEventListener('change', async event => {
-  const select = event.target.closest('[data-lead-status]');
-  if (!select || select.disabled) return;
-  const lead = DATA.clients.find(row => row.id === select.dataset.leadStatus);
-  if (!lead || lead.status === select.value) return;
-  const status = select.value;
-  select.disabled = true;
-  try {
-    await API.cambiarEstadoLead(lead.id, status, lead.rawStatus, lead.formulario);
-    const refreshed = await recargar(DATA.periodDays);
-    toast(refreshed ? `${lead.name}: ahora está en "${status}".` : 'Estado guardado. Recargá el panel para ver el cambio.');
-  } catch (error) {
-    if (error.code === 'P0002') await recargar(DATA.periodDays);
-    else { select.value = lead.status; select.disabled = false; }
-    toast(error.code === 'P0002' ? 'El lead se actualizó en otra sesión. Revisá su estado.'
-      : error.code === 'PGRST202' ? 'Falta habilitar la edición de contactos del equipo.'
-      : 'No se pudo guardar el cambio. Probá de nuevo.');
-  }
-});
 $('[data-filter="team"]').addEventListener('input', renderTeam);
 $('[data-filter="leads"]').addEventListener('input', renderLeads);
-$('[data-form="invite"]').addEventListener('submit', async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const submit = event.submitter;
-  const fields = new FormData(form);
-  if (submit.disabled) return;
-  submit.disabled = true;
-  try {
-    await API.invitar(DATA.org.id, DATA.user.id, {
-      nombre: fields.get('nombre'), email: fields.get('email'), cargo: fields.get('cargo'),
-      rol: fields.get('rol'), tarjeta: fields.get('tarjeta'), copiarEmpresa: fields.get('copiarEmpresa') === 'on'
-    });
-    form.reset();
-    form.closest('dialog').close();
-    toast('Solicitud registrada en Administración.');
-  } catch (error) {
-    toast(error instanceof Error ? error.message : 'No se pudo crear la solicitud.');
-  } finally {
-    submit.disabled = false;
-  }
-});
 $('[data-form="report"]').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget, submit = event.submitter;
