@@ -1029,13 +1029,26 @@ function renderNotFound() {
     </div>`;
 }
 
-async function registrarVisita(id) {
+function origenTarjeta() {
+  const query = new URLSearchParams(location.search);
+  for (const key of ['o', 'source', 'origen']) {
+    const source = query.get(key)?.trim().toLowerCase();
+    if (['nfc', 'qr', 'link'].includes(source)) return source;
+    if (source === 'web' || source === 'enlace') return 'link';
+  }
+  if (query.has('qr')) return 'qr';
+  if (query.has('nfc')) return 'nfc';
+  return 'link';
+}
+
+async function registrarVisita(id, tipo = origenTarjeta()) {
+  if (!id || params.get('preview') === 'draft') return;
   const disp = /Mobi|Android/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
-  const tipo = window.location.search.includes('qr') ? 'qr' : 'web';
   try {
     await fetch(`${SUPABASE_URL}/rest/v1/visitas`, {
       method:'POST',
       headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json'},
+      keepalive: true,
       body:JSON.stringify({tarjeta_id:id,tipo,dispositivo:disp})
     });
   } catch(e) {}
@@ -1075,6 +1088,7 @@ function saveVCard() {
   a.download = (window._cardData?.nombre||'contacto').replace(/\s+/g,'_') + '.vcf';
   a.click();
   URL.revokeObjectURL(url);
+  registrarVisita(window._cardData?.id, 'vcard_' + origenTarjeta());
   showToast('✓ Contacto descargado');
 }
 

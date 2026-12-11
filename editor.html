@@ -922,6 +922,24 @@ const SECTIONS = [
   {id:'save',name:'Guardar contacto',desc:'Barra inferior',icon:'💾',on:true},
 ];
 
+async function companyEditorTarget(memberId, actorId) {
+  if (!/^[0-9a-f-]{36}$/i.test(memberId)) return null;
+  const query = new URLSearchParams({ usuario_id: 'eq.' + actorId, estado: 'eq.activo',
+    rol: 'in.(empresa_gerencia,empresa_admin)', select: 'organizacion_id', limit: '1' });
+  const scope = await fetch(SUPABASE_URL + '/rest/v1/organizacion_miembros?' + query, { headers: authenticatedHeaders() });
+  if (!scope.ok) throw Error('No pudimos verificar tus permisos de empresa.');
+  const [actor] = await scope.json();
+  if (!actor) return null;
+  const target = new URLSearchParams({ id: 'eq.' + memberId, organizacion_id: 'eq.' + actor.organizacion_id,
+    rol: 'eq.empresa_colaborador', select: 'tarjeta_id,usuario_id,nombre', limit: '1' });
+  const response = await fetch(SUPABASE_URL + '/rest/v1/organizacion_miembros?' + target, { headers: authenticatedHeaders() });
+  if (!response.ok) throw Error('No pudimos verificar la tarjeta del integrante.');
+  const [member] = await response.json();
+  return member?.tarjeta_id && member.usuario_id ? member : null;
+}
+
+let companyEditedMember = null;
+
 // ── INIT ──
 window.addEventListener('load', async () => {
   const params = new URLSearchParams(window.location.search);
@@ -932,15 +950,30 @@ window.addEventListener('load', async () => {
   showLoading('Verificando tu sesión…');
   const token=getSupabaseAccessToken();
   if(!token){window.location.replace('login.html');return}
+  let verifiedUser;
   try{
     const auth=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:authenticatedHeaders()});
     if(!auth.ok){localStorage.removeItem('presentar_user');window.location.replace('login.html');return}
+    verifiedUser = await auth.json();
   }catch{
     document.getElementById('loading-text').textContent='No pudimos verificar la sesión. Recargá la página para volver a intentar.';
     return;
   }
 
-  if (isAdminEdit && adminContext) {
+  const requestedMember = params.get('integrante');
+  if (requestedMember) {
+    try {
+      const member = await companyEditorTarget(requestedMember, verifiedUser.id);
+      if (!member) { location.replace('sin-acceso.html'); return; }
+      companyEditedMember = { id: requestedMember, cardId: member.tarjeta_id, actorId: verifiedUser.id };
+      userId = member.usuario_id;
+      window._editorAdminMode = true;
+      document.getElementById('nav-status').textContent = 'GERENCIA · ' + (member.nombre || 'Tarjeta');
+    } catch (error) {
+      document.getElementById('loading-text').textContent = error.message;
+      return;
+    }
+  } else if (isAdminEdit && adminContext) {
     userId = adminContext.id;
     window._sessionSlug = params.get('slug') || adminContext.slug || null;
     document.getElementById('nav-status').textContent = `ADMIN · ${adminContext.nombre || adminContext.empresa || 'Tarjeta'}`;
@@ -980,7 +1013,12 @@ async function loadCard() {
     const explicitSlug = new URLSearchParams(window.location.search).get('slug') || window._sessionSlug;
 
     // En edición Admin, priorizamos el slug seleccionado para evitar abrir otra tarjeta del usuario.
-    if (window._editorAdminMode && explicitSlug) {
+    if (companyEditedMember) {
+      const targetQuery = new URLSearchParams({ id: 'eq.' + companyEditedMember.cardId, usuario_id: 'eq.' + userId, select: '*' });
+      res = await fetch(SUPABASE_URL + '/rest/v1/tarjetas?' + targetQuery, { headers: authenticatedHeaders() });
+      cards = res.ok ? await res.json() : [];
+      if (!cards.length) { location.replace('sin-acceso.html'); return; }
+    } else if (window._editorAdminMode && explicitSlug) {
       res = await fetch(`${SUPABASE_URL}/rest/v1/tarjetas?slug=eq.${encodeURIComponent(explicitSlug)}&select=*`, {
         headers: authenticatedHeaders()
       });
@@ -1767,6 +1805,12 @@ async function saveAll() {
       if(raw&&!url) throw new Error('Revisá el enlace de '+label+'.');
       data[field]=url;
     }
+    if (companyEditedMember) {
+      const member = await companyEditorTarget(companyEditedMember.id, companyEditedMember.actorId);
+      if (!member || member.tarjeta_id !== cardId || cardId !== companyEditedMember.cardId || member.usuario_id !== userId) {
+        throw Error('Ya no tenés acceso a esta tarjeta.');
+      }
+    }
     if (cardId) {
       // UPDATE
       const updateResponse = await fetch(`${SUPABASE_URL}/rest/v1/tarjetas?id=eq.${cardId}`, {
@@ -1825,6 +1869,10 @@ function goBack() {
     const leave = window.confirm('Tenés cambios sin guardar. Tocá Cancelar para volver y guardarlos, o Aceptar para salir.');
     if (!leave) return;
     window.removeEventListener('beforeunload', warnBeforeEditorExit);
+  }
+  if (companyEditedMember) {
+    location.href = 'empresas.html#integrante/' + encodeURIComponent(companyEditedMember.id);
+    return;
   }
   if (window._editorAdminMode) {
     if (history.length > 1) history.back();
