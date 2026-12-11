@@ -145,6 +145,12 @@ function render() {
   bind('tip', t.visits ? `${nf.format(t.leads)} de cada ${nf.format(t.visits)} visitas deja sus datos. Revisá que el formulario esté arriba en las tarjetas del equipo.` : 'Cuando el equipo comparta sus tarjetas, vas a ver acá cómo convierten.');
   bind('teamContactsCount', DATA.teamContacts.length);
 
+  const seller = $('[data-filter="leadsMember"]');
+  const selected = seller.value;
+  seller.replaceChildren(new Option('Todos los vendedores', ''), ...DATA.members.map(m => new Option(m.name, m.id)));
+  if (DATA.members.some(m => m.id === selected)) seller.value = selected;
+  const recent = [...DATA.leads].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  $('[data-list="lastLeads"]').innerHTML = recent.map(leadCard).join('') || '<p class="small">Todavía no hay leads.</p>';
   renderChart(); renderTeam(); renderLeads(); renderContacts(); renderFunnel(t); renderInvoices(); renderDetalle();
 }
 
@@ -190,20 +196,28 @@ function leadCard(l) {
 }
 
 let statusFilter = 'Todos';
+function filteredLeads() {
+  const q = norm($('[data-filter="leads"]').value.trim());
+  const day = $('[data-filter="leadsDate"]').value;
+  const seller = $('[data-filter="leadsMember"]').value;
+  return DATA.clients.filter(l => (!day || l.date === day) && (!seller || l.memberId === seller)
+    && (statusFilter === 'Todos' || l.status === statusFilter)
+    && norm([l.name, l.company, l.email, l.phone].join(' ')).includes(q))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
 function renderLeads() {
-  const q = norm($('[data-filter="leads"]').value);
-  const sorted = [...DATA.clients].sort((a, b) => b.date.localeCompare(a.date));
-  $('[data-list="lastLeads"]').innerHTML = sorted.filter(l => l.formulario).slice(0, 3).map(leadCard).join('') || '<p class="small">Todavía no hay leads.</p>';
-  const rows = sorted.filter(l => (statusFilter === 'Todos' || l.status === statusFilter) && norm([l.name, l.company, l.email].join(' ')).includes(q));
-  $('[data-list="leadRows"]').innerHTML = rows.map(l => {
+  $('[data-list="leadRows"]').innerHTML = filteredLeads().map(l => {
     const m = memberById(l.memberId) || {}, d = daysSince(l.date);
-    return `<tr>
-      <td><b>${esc(l.name)}</b><div class="small">${esc(l.company || 'Sin empresa')}${l.email ? ' · ' + esc(l.email) : ''}</div></td>
-      <td><span class="chip chip-soft">${esc(l.source)}</span></td>
-      <td><div class="person">${m.initials ? avatar(m).replace('class="avatar"', 'class="avatar" style="width:28px;height:28px;border-radius:8px;font-size:11px"') : ''}<span>${esc(m.name || '—')}</span></div></td>
-      <td>${fmtDate(l.date)}${l.status === 'Nuevo' && d >= 2 ? `<div style="font-size:12px;color:var(--alert);font-weight:600">Sin contactar hace ${d} días</div>` : ''}</td>
-      <td><span class="chip ${STATUS_CHIP[l.status] || ''}">${esc(l.status)}</span></td></tr>`;
-  }).join('') || `<tr><td colspan="5" style="padding:40px;text-align:center;color:var(--muted)">No hay leads ${statusFilter === 'Todos' ? 'con esa búsqueda' : 'en estado ' + statusFilter.toLowerCase()}.</td></tr>`;
+    return `<tr role="row">
+      <td role="cell"><b class="lead-name">${esc(l.name)}</b><span class="lead-company">${esc(l.company.trim() || 'Sin empresa')}</span></td>
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Correo</span><span>${esc(l.email.trim() || '—')}</span></td>
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Teléfono</span><span>${esc(l.phone.trim() || '—')}</span></td>
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Fecha de alta</span>${l.date ? `<time datetime="${esc(l.date)}">${fmtDate(l.date)}</time>` : '—'}${l.status === 'Nuevo' && d >= 2 ? `<span class="lead-waiting">Sin contactar hace ${d} días</span>` : ''}</td>
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Vendedor</span><div class="person">${m.initials ? avatar(m).replace('class="avatar"', 'class="avatar" style="width:28px;height:28px;border-radius:8px;font-size:11px"') : ''}<span>${esc(m.name || '—')}</span></div></td>
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Cómo llegó</span><span class="chip chip-soft">${esc(l.source)}</span></td>
+      <td role="cell"><span class="client-cell-label" aria-hidden="true">Estado</span><span class="chip ${STATUS_CHIP[l.status] || ''}">${esc(l.status)}</span></td></tr>`;
+  }).join('') || '<tr role="row"><td role="cell" colspan="7" class="clients-empty">No hay leads para estos filtros.</td></tr>';
 }
 
 function renderContacts() {
@@ -286,6 +300,8 @@ document.addEventListener('click', e => {
 });
 $('[data-filter="team"]').addEventListener('input', renderTeam);
 $('[data-filter="leads"]').addEventListener('input', renderLeads);
+$('[data-filter="leadsDate"]').addEventListener('change', renderLeads);
+$('[data-filter="leadsMember"]').addEventListener('change', renderLeads);
 $('[data-form="report"]').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget, submit = event.submitter;
@@ -327,6 +343,10 @@ function exportRows(name, rows) {
 
 function downloadCsv(kind) {
   const name = kind.replace('csv-', '');
+  if (name === 'leads-filtered') {
+    exportRows('leads', leadRows(filteredLeads()));
+    return;
+  }
   if (name === 'contacts') {
     const list = $('[data-tab="team"]').getAttribute('aria-selected') === 'true' ? DATA.teamContacts : DATA.savedContacts;
     exportRows(name, [['Nombre', 'Empresa', 'Integrante', 'Fecha'],

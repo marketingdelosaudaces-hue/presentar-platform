@@ -200,10 +200,14 @@
     <section data-view="leads" aria-labelledby="t-leads">
       <header class="page-head">
         <div><span class="eyebrow"><span data-bind="orgName">–</span> · Leads</span><h1 class="h1" id="t-leads">Cada lead, con dueño y próximo paso.</h1></div>
-        <button class="btn btn-outline" type="button" data-action="csv-leads">Descargar CSV</button>
+        <button class="btn btn-outline" type="button" data-action="csv-leads-filtered">Descargar CSV</button>
       </header>
+      <div class="clients-filters leads-filters">
+        <label class="search"><span class="sr-only">Buscar lead por nombre, empresa, correo o teléfono</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5d6578" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Nombre, empresa, correo o teléfono" data-filter="leads"></label>
+        <div class="lead-filter"><label for="leads-date">Fecha de alta</label><input type="date" id="leads-date" class="select" data-filter="leadsDate"></div>
+        <div class="lead-filter"><label for="leads-member">Vendedor</label><select id="leads-member" class="select" data-filter="leadsMember"><option value="">Todos los vendedores</option></select></div>
+      </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-        <label class="search"><span class="sr-only">Buscar lead</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5d6578" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Buscar por nombre, empresa o email" data-filter="leads"></label>
         <div class="seg" role="group" aria-label="Filtrar por estado" data-status-filter>
           <button type="button" data-status="Todos" aria-pressed="true">Todos</button>
           <button type="button" data-status="Nuevo" aria-pressed="false">Nuevo</button>
@@ -214,9 +218,9 @@
         </div>
       </div>
       <section class="card" style="padding:0;overflow:hidden">
-        <div class="table-wrap" style="position:relative"><table style="min-width:860px">
-          <thead><tr><th>Lead</th><th>Cómo llegó</th><th>Captado por</th><th>Fecha</th><th>Estado</th></tr></thead>
-          <tbody data-list="leadRows"></tbody>
+        <div class="table-wrap clients-table-wrap"><table class="clients-table leads-table" role="table" aria-label="Leads del equipo">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Cliente / Empresa</th><th scope="col" role="columnheader">Correo</th><th scope="col" role="columnheader">Teléfono</th><th scope="col" role="columnheader">Fecha de alta</th><th scope="col" role="columnheader">Vendedor</th><th scope="col" role="columnheader">Cómo llegó</th><th scope="col" role="columnheader">Estado</th></tr></thead>
+          <tbody role="rowgroup" data-list="leadRows"></tbody>
         </table></div>
       </section>
       <div class="grid g3">
@@ -228,7 +232,10 @@
 
     <!-- ===== CONTACTOS ===== -->
     <section data-view="contactos" aria-labelledby="t-contactos">
-      <header class="page-head"><div><span class="eyebrow"><span data-bind="orgName">–</span> · Contactos</span><h1 class="h1" id="t-contactos">La red de todo tu equipo.</h1></div><button class="btn btn-outline" type="button" data-action="csv-contacts">Descargar CSV</button></header>
+      <header class="page-head">
+        <div><span class="eyebrow"><span data-bind="orgName">–</span> · Contactos</span><h1 class="h1" id="t-contactos">La red de todo tu equipo.</h1></div>
+        <div class="row-between"><a class="btn btn-outline" href="#leads">Ver leads</a><button class="btn btn-outline" type="button" data-action="csv-contacts">Descargar CSV</button></div>
+      </header>
       <div class="seg" role="tablist" aria-label="Tipo de contacto" style="align-self:flex-start">
         <button type="button" role="tab" aria-selected="true" data-tab="saved">Guardaron una tarjeta · <span data-bind="saved">–</span></button>
         <button type="button" role="tab" aria-selected="false" data-tab="team">Cargados por el equipo · <span data-bind="teamContactsCount">–</span></button>
