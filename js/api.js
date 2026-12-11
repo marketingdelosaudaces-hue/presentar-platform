@@ -69,6 +69,7 @@
       id: row.id, usuario: owner, nombre: row.nombre, empresa: row.empresa,
       email: row.email, telefono: row.celular, origen: row.origen,
       estado: stateLabel(row.estado), rawStatus: row.estado, fecha: utc(row.created_at),
+      interes: row.interes || /^Interés: ([^\r\n]+)/i.exec(row.notas || '')?.[1] || '',
       formulario: /^formulario(?:\s|$)/i.test(row.origen?.trim() || '')
     };
   }
@@ -94,6 +95,76 @@
     return context;
   }
 
+  const tipoAgenda = {
+    call: 'llamada', llamada: 'llamada', whatsapp: 'whatsapp', email: 'email',
+    visit: 'reunion', meeting: 'reunion', reunion: 'reunion', other: 'otra'
+  };
+  const missingRpc = error => error.code === 'PGRST202' || error.code === '42883';
+  let interestColumn;
+
+  async function readContacts(ids) {
+    const columns = 'id,tarjeta_id,nombre,empresa,email,celular,origen,estado,created_at,notas';
+    const read = extra => byCards(ids, group => sb.from(T.contactos).select(columns + extra)
+      .in('tarjeta_id', group).order('created_at', { ascending: false }).order('id'));
+    if (interestColumn !== false && ids.length) {
+      try {
+        const contacts = await read(',interes');
+        interestColumn = true;
+        return contacts;
+      } catch (error) {
+        if (!['42703', 'PGRST204'].includes(error.code)) throw error;
+        interestColumn = false;
+      }
+    }
+    return read('');
+  }
+
+  async function readAgenda(ids) {
+    try {
+      return { available: true, records: await byCards(ids, group =>
+        sb.rpc(C.rpcAgenda, { p_tarjetas: group }).order('contacto_id')) };
+    } catch (error) {
+      return { available: false, records: [], needsSetup: missingRpc(error) };
+    }
+  }
+
+  function adaptAgenda(rows, owners, contacts) {
+    const asFollowup = (row, action, event = null) => {
+      if (!action || !Number.isFinite(Date.parse(action.at))) return null;
+      const specs = Array.isArray(action.especificaciones) ? action.especificaciones : [];
+      const topics = Array.isArray(action.temas) ? action.temas : [];
+      const duration = Number(action.duracion_min);
+      return {
+        id: row.contacto_id + ':' + (event?.at || 'pendiente'),
+        leadId: row.contacto_id, memberId: owners.get(row.tarjeta_id), version: row.updated_at,
+        eventAt: event?.at ?? null, completedAt: event?.at ?? null,
+        type: Object.hasOwn(tipoAgenda, action.type) ? tipoAgenda[action.type] : 'otra',
+        start: action.at, duration: Number.isInteger(duration) && duration > 0 ? duration : null,
+        place: typeof action.lugar === 'string' ? action.lugar : '',
+        summary: typeof action.resumen === 'string' ? action.resumen : '',
+        specs: specs.filter(item => item && typeof item === 'object').map(item =>
+          ({ k: item.k ?? item.clave ?? item[0] ?? '', v: item.v ?? item.valor ?? item[1] ?? '' })),
+        topics: topics.filter(topic => typeof topic === 'string'),
+        next: action.proxima_accion || (!event ? action.note : '') || '', done: Boolean(event)
+      };
+    };
+    return rows.filter(row => contacts.has(row.contacto_id) && owners.has(row.tarjeta_id)).flatMap(row => {
+      const events = Array.isArray(row.history) ? row.history : [];
+      const reopened = new Set(events.filter(event => event?.reabre).map(event => event.reabre));
+      return [asFollowup(row, row.next_action), ...events
+        .filter(event => event?.kind === 'realizada' && event.at && !reopened.has(event.at))
+        .map(event => asFollowup(row, event.action, event))].filter(Boolean);
+    });
+  }
+
+  async function cambiarSeguimiento(followup, operation, start = null) {
+    if (!context || !followup?.version) throw Error('El seguimiento ya no está disponible.');
+    return result(sb.rpc(C.rpcAgendaCambio, {
+      p_contacto: followup.leadId, p_version: followup.version, p_evento: followup.eventAt,
+      p_operacion: operation, p_inicio: start?.toISOString() ?? null
+    }));
+  }
+
   async function snapshot(orgId, start, end) {
     if (!context || context.organizacion.id !== orgId) throw Error('Tu cuenta no tiene acceso a esta empresa.');
     const members = await rows(() => sb.from(T.miembros)
@@ -101,12 +172,12 @@
       .eq('organizacion_id', orgId).in('rol', C.rolesEquipo).neq('usuario_id', context.usuario.id).order('id'));
     const cardsToOwners = new Map(members.filter(member => member.tarjeta_id).map(member => [member.tarjeta_id, member.id]));
     const ids = [...cardsToOwners.keys()];
-    const [cards, visits, contacts] = await Promise.all([
+    const [cards, visits, contacts, agenda] = await Promise.all([
       byCards(ids, group => sb.from(T.tarjetas).select('id,slug,alias_publico,nombre,cargo,logo_url,activa').in('id', group).order('id')),
       byCards(ids, group => sb.from(T.actividad).select('id,tarjeta_id,tipo,created_at').in('tarjeta_id', group)
         .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).order('created_at').order('id')),
-      byCards(ids, group => sb.from(T.contactos).select('id,tarjeta_id,nombre,empresa,email,celular,origen,estado,created_at')
-        .in('tarjeta_id', group).order('created_at', { ascending: false }).order('id'))
+      readContacts(ids),
+      readAgenda(ids)
     ]);
     const byId = new Map(cards.map(card => [card.id, card]));
     const records = contacts.map(row => readContact(row, cardsToOwners.get(row.tarjeta_id)))
@@ -123,14 +194,20 @@
       }),
       interacciones: visits.map(visit => interaction(visit, cardsToOwners.get(visit.tarjeta_id))),
       leads: scopedLeads,
-      contactos: records.filter(contact => !contact.formulario)
+      contactos: records.filter(contact => !contact.formulario),
+      seguimientos: adaptAgenda(agenda.records, cardsToOwners, new Set(records.map(row => row.id))),
+      agendaAvailable: agenda.available,
+      agendaNotice: agenda.available ? '' : agenda.needsSetup
+        ? 'La agenda de gerencia está pendiente de conectar con la agenda del equipo.'
+        : 'No pudimos cargar la agenda del equipo. Volvé a intentar.'
     };
   }
 
-  async function cambiarEstadoLead(id, label, expected) {
+  async function cambiarEstadoLead(id, label, expected, fromForm) {
     if (!context || !Object.hasOwn(C.estadoLead, label)) throw Error('El lead o el estado no está disponible.');
     const value = C.estadoLead[label];
-    const persisted = await result(sb.rpc('presentar_estado_lead_empresa', {
+    const routine = fromForm ? 'presentar_estado_lead_empresa' : 'presentar_estado_contacto_empresa';
+    const persisted = await result(sb.rpc(routine, {
       p_contacto: id, p_estado: value, p_estado_anterior: expected ?? null
     }));
     if (persisted !== value) throw Error('No se guardó el estado.');
@@ -176,5 +253,5 @@
     location.replace(C.rutas.login);
   }
 
-  window.PresentarAPI = { exigirGerencia, snapshot, cambiarEstadoLead, invitar, avisarme, intereses, cerrarSesion };
+  window.PresentarAPI = { exigirGerencia, snapshot, cambiarEstadoLead, cambiarSeguimiento, invitar, avisarme, intereses, cerrarSesion };
 })();

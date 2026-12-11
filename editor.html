@@ -1871,7 +1871,7 @@ function goBack() {
     window.removeEventListener('beforeunload', warnBeforeEditorExit);
   }
   if (companyEditedMember) {
-    location.href = 'empresas.html#integrante/' + encodeURIComponent(companyEditedMember.id);
+    location.href = 'empresas.html#vendedor/' + encodeURIComponent(companyEditedMember.id);
     return;
   }
   if (window._editorAdminMode) {

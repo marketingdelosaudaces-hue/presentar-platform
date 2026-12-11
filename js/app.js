@@ -9,7 +9,7 @@ let DATA = {
   org: { id: null, name: '', initials: '' }, user: { id: null, firstName: '' },
   plan: { name: '', seatsUsed: 0, seatsTotal: null, priceText: '' },
   periodDays: 30, previousPeriod: null, dailyVisits: [], origin: null,
-  members: [], leads: [], teamContacts: [], savedContacts: [], invoices: []
+  members: [], leads: [], clients: [], followups: [], agendaAvailable: false, teamContacts: [], savedContacts: [], invoices: []
 };
 
 const iniciales = t => { const w = String(t || '').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '·').slice(0, 2)).toUpperCase(); };
@@ -57,6 +57,11 @@ async function cargar(dias) {
     };
   });
 
+  const asLead = row => ({
+    ...toContact(row), id: String(row.id), email: row.email || '', phone: row.telefono || '',
+    source: row.origen || 'Formulario', status: row.estado, rawStatus: row.rawStatus,
+    interest: row.interes || '', createdAt: row.fecha, formulario: row.formulario
+  });
   const visitsByDay = new Map();
   for (const visit of visitas) {
     const day = diaISO(visit.fecha);
@@ -74,10 +79,11 @@ async function cargar(dias) {
     }) : [],
     origin: originStats(visitas),
     members,
-    leads: base.leads.map(row => ({
-      ...toContact(row), id: String(row.id), email: row.email || '', phone: row.telefono || '',
-      source: row.origen || 'Formulario', status: row.estado, rawStatus: row.rawStatus
-    })),
+    leads: base.leads.map(asLead),
+    clients: [...base.leads, ...base.contactos].map(asLead),
+    followups: base.seguimientos.map(row => ({ ...row, start: new Date(row.start) })),
+    agendaAvailable: base.agendaAvailable,
+    agendaNotice: base.agendaNotice,
     leadsPeriodo: leadsPeriodo.map(row => String(row.id)),
     savedContacts: guardados.map(row => ({
       name: 'Guardó el contacto', company: (row.origen || '').toUpperCase(), memberId: String(row.usuario), date: diaISO(row.fecha)
@@ -99,7 +105,7 @@ const fmtDate = iso => iso ? dateLabel.formatToParts(new Date(iso + 'T12:00:00')
   .filter(part => part.type !== 'literal').map(part => part.value).join(' ') : '—';
 const daysSince = iso => iso ? Math.max(0, (Date.parse(diaISO(Date.now())) - Date.parse(iso)) / 864e5) : 0;
 const memberById = id => DATA.members.find(m => m.id === id);
-function toast(msg) { const t = $('[data-toast]'); ($('dialog[open]') || document.body).append(t); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg) { const t = $('[data-toast]'); ($('dialog[open]') || $('[data-drawer]:not([hidden])') || document.body).append(t); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
 const STATUS_CHIP = { Nuevo: 'chip-new', Contactado: 'chip-soft', Oportunidad: 'chip-dark', Ganado: 'chip-ok', Perdido: '' };
 const STATUSES = ['Nuevo', 'Contactado', 'Oportunidad', 'Ganado', 'Perdido'];
 const avatar = m => `<div class="avatar">${m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.initials)}</div>`;
@@ -142,7 +148,7 @@ function render() {
   bind('tip', t.visits ? `${nf.format(t.leads)} de cada ${nf.format(t.visits)} visitas deja sus datos. Revisá que el formulario esté arriba en las tarjetas del equipo.` : 'Cuando el equipo comparta sus tarjetas, vas a ver acá cómo convierten.');
   bind('teamContactsCount', DATA.teamContacts.length);
 
-  renderChart(); renderTeam(); renderLeads(); renderContacts(); renderFunnel(t); renderInvoices();
+  renderChart(); renderTeam(); renderLeads(); renderContacts(); renderFunnel(t); renderInvoices(); renderDetalle();
 }
 
 function renderChart() {
@@ -160,7 +166,7 @@ function renderTeam() {
   $('[data-list="teamRows"]').innerHTML = DATA.members.map(m => `<tr>
     <td><div class="person">${avatar(m)}<div><b>${esc(m.name)}</b><small>${esc(m.role)}</small></div></div></td>
     <td class="num"><b>${nf.format(m.visits)}</b></td><td class="num">${nf.format(m.saved)}</td><td class="num">${nf.format(m.leads)}</td><td class="num">${pct(m.leads, m.visits)}</td>
-    <td style="text-align:right"><a class="btn btn-sm chip-soft" href="#integrante/${esc(m.id)}" style="text-decoration:none">Ver actividad</a></td></tr>`).join('');
+    <td style="text-align:right"><a class="btn btn-sm chip-soft" href="#vendedor/${esc(m.id)}" style="text-decoration:none">Ver actividad</a></td></tr>`).join('');
 
   const pending = m => DATA.leads.filter(l => l.memberId === m.id && l.status === 'Nuevo' && daysSince(l.date) >= 2);
   const cards = DATA.members.filter(m => norm(m.name + ' ' + m.role).includes(q)).map(m => {
@@ -173,7 +179,7 @@ function renderTeam() {
         <div><div style="font-size:22px;font-weight:800">${pct(m.leads, m.visits)}</div><div class="small">Conversión</div></div>
       </div>
       ${p.length ? `<span style="font-size:13px;color:var(--alert);font-weight:600">${p.length} lead${p.length > 1 ? 's' : ''} sin contactar hace ${daysSince(p[0].date)} días</span>` : '<span class="small" style="font-size:13px">Sin leads pendientes.</span>'}
-      <a class="btn btn-purple" href="#integrante/${esc(m.id)}">Ver actividad</a></article>`;
+      <a class="btn btn-purple" href="#vendedor/${esc(m.id)}">Ver actividad</a></article>`;
   });
   if (DATA.plan.seatsTotal == null || DATA.plan.seatsUsed < DATA.plan.seatsTotal) cards.push(`<button type="button" class="card dashed span2" data-open="dlg-sumar"><span class="empty-icon" style="width:56px;height:56px;border-radius:999px" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#11131b" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span><strong style="font-size:20px">Sumá a tu equipo</strong><span style="font-size:14px;color:var(--ink-2);max-width:380px">Cada integrante recibe su tarjeta y su perfil. Vos ves visitas, leads y seguimiento de todos en un solo lugar.</span></button>`);
   $('[data-list="teamCards"]').innerHTML = cards.join('') || '<p class="small">No encontramos integrantes con esa búsqueda.</p>';
@@ -190,8 +196,8 @@ function leadCard(l) {
 let statusFilter = 'Todos';
 function renderLeads() {
   const q = norm($('[data-filter="leads"]').value);
-  const sorted = [...DATA.leads].sort((a, b) => b.date.localeCompare(a.date));
-  $('[data-list="lastLeads"]').innerHTML = sorted.slice(0, 3).map(leadCard).join('') || '<p class="small">Todavía no hay leads.</p>';
+  const sorted = [...DATA.clients].sort((a, b) => b.date.localeCompare(a.date));
+  $('[data-list="lastLeads"]').innerHTML = sorted.filter(l => l.formulario).slice(0, 3).map(leadCard).join('') || '<p class="small">Todavía no hay leads.</p>';
   const rows = sorted.filter(l => (statusFilter === 'Todos' || l.status === statusFilter) && norm([l.name, l.company, l.email].join(' ')).includes(q));
   $('[data-list="leadRows"]').innerHTML = rows.map(l => {
     const m = memberById(l.memberId) || {}, d = daysSince(l.date);
@@ -223,7 +229,7 @@ function renderFunnel(t) {
   const worst = t.visits ? drops.sort((a, b) => b[0] - a[0])[0] : [0, 'Todavía no hay datos.', 'Cuando el equipo reciba visitas, acá te marcamos dónde se pierden.'];
   bind('bottleneckTitle', worst[1]); bind('bottleneckText', worst[2]);
   $('[data-list="origin"]').innerHTML = renderOrigins(DATA.origin);
-  $('[data-list="funnelByMember"]').innerHTML = DATA.members.map(m => `<div class="person">${avatar(m)}<div style="flex:1"><b style="font-size:14px">${esc(m.name)}</b><small>${nf.format(m.visits)} → ${nf.format(m.leads)} → ${nf.format(m.opps)} → ${nf.format(m.won)}</small></div><a href="#integrante/${esc(m.id)}" style="font-size:13px;font-weight:700">Ver</a></div>`).join('');
+  $('[data-list="funnelByMember"]').innerHTML = DATA.members.map(m => `<div class="person">${avatar(m)}<div style="flex:1"><b style="font-size:14px">${esc(m.name)}</b><small>${nf.format(m.visits)} → ${nf.format(m.leads)} → ${nf.format(m.opps)} → ${nf.format(m.won)}</small></div><a href="#vendedor/${esc(m.id)}" style="font-size:13px;font-weight:700">Ver</a></div>`).join('');
 }
 
 function renderOrigins(o) {
@@ -235,29 +241,18 @@ function renderInvoices() {
   $('[data-list="invoices"]').innerHTML = DATA.invoices.length ? DATA.invoices.map(f => `<div class="row-between" style="padding:14px 0;border-top:1px solid var(--line)"><span>${esc(f.period)}</span><span style="color:var(--ink-2)">${esc(f.amount)}</span><span class="chip chip-ok">${esc(f.status)}</span><a href="${esc(f.pdfUrl)}" style="font-size:13px;font-weight:700">Descargar PDF</a></div>`).join('') : '<p class="small">Todavía no hay facturas.</p>';
 }
 
-function renderMember(id) {
-  const m = memberById(id); if (!m) return;
-  bind('mName', m.name); bind('mRole', m.role); bind('mInitials', m.initials);
-  bind('mVisits', nf.format(m.visits)); bind('mSaved', nf.format(m.saved)); bind('mLeads', nf.format(m.leads)); bind('mConv', pct(m.leads, m.visits));
-  for (const [key, url] of [['mCardUrl', m.cardUrl], ['mEditUrl', m.editUrl]]) {
-    const link = $('[data-bind-href="' + key + '"]');
-    if (url) { link.href = url; link.removeAttribute('aria-disabled'); }
-    else { link.removeAttribute('href'); link.setAttribute('aria-disabled', 'true'); }
-  }
-  $('[data-list="memberOrigin"]').innerHTML = renderOrigins(m.origin);
-  $('[data-list="memberLeads"]').innerHTML = DATA.leads.filter(l => l.memberId === m.id).map(leadCard).join('') || '<p class="small">Todavía no tiene leads.</p>';
-}
-
 /* ===== Router por hash (#resumen, #equipo, #integrante/lucia, …) ===== */
 let firstRoute = true;
 function route() {
-  const [view, param] = (location.hash.slice(1) || 'resumen').split('/');
+  const [section, param] = (location.hash.slice(1) || 'resumen').split('/');
+  const view = section === 'integrante' ? 'vendedor' : section;
   const known = $$('[data-view]').some(section => section.dataset.view === view);
-  const target = view === 'integrante' && !memberById(param) ? 'equipo' : known ? view : 'resumen';
+  const target = view === 'vendedor' && !memberById(param) ? 'equipo' : known ? view : 'resumen';
   $$('[data-view]').forEach(s => s.classList.toggle('is-active', s.dataset.view === target));
-  const navKey = target === 'integrante' ? 'equipo' : target;
+  const navKey = { vendedor: 'equipo', leads: 'clientes' }[target] || target;
   $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (target === 'integrante') renderMember(param);
+  cerrarDetalle();
+  if (target === 'vendedor') renderVendedor(param);
   const h = $(`[data-view="${target}"] h1`); if (h && !firstRoute) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   firstRoute = false;
   window.scrollTo(0, 0);
@@ -297,18 +292,20 @@ document.addEventListener('click', e => {
 document.addEventListener('change', async event => {
   const select = event.target.closest('[data-lead-status]');
   if (!select || select.disabled) return;
-  const lead = DATA.leads.find(row => row.id === select.dataset.leadStatus);
+  const lead = DATA.clients.find(row => row.id === select.dataset.leadStatus);
   if (!lead || lead.status === select.value) return;
   const status = select.value;
   select.disabled = true;
   try {
-    await API.cambiarEstadoLead(lead.id, status, lead.rawStatus);
+    await API.cambiarEstadoLead(lead.id, status, lead.rawStatus, lead.formulario);
     const refreshed = await recargar(DATA.periodDays);
     toast(refreshed ? `${lead.name}: ahora está en "${status}".` : 'Estado guardado. Recargá el panel para ver el cambio.');
   } catch (error) {
     if (error.code === 'P0002') await recargar(DATA.periodDays);
     else { select.value = lead.status; select.disabled = false; }
-    toast(error.code === 'P0002' ? 'El lead se actualizó en otra sesión. Revisá su estado.' : 'No se pudo guardar el cambio. Probá de nuevo.');
+    toast(error.code === 'P0002' ? 'El lead se actualizó en otra sesión. Revisá su estado.'
+      : error.code === 'PGRST202' ? 'Falta habilitar la edición de contactos del equipo.'
+      : 'No se pudo guardar el cambio. Probá de nuevo.');
   }
 });
 $('[data-filter="team"]').addEventListener('input', renderTeam);
@@ -381,7 +378,7 @@ function downloadCsv(kind) {
       ...list.map(row => [row.name, row.company, memberById(row.memberId)?.name, fmtDate(row.date)])]);
   } else {
     const member = name === 'member' ? location.hash.split('/')[1] : null;
-    const filtered = member ? DATA.leads.filter(lead => lead.memberId === member) : DATA.leads;
+    const filtered = member ? DATA.leads.filter(lead => lead.memberId === member) : DATA.clients;
     exportRows(name, leadRows(filtered));
   }
 }
@@ -425,8 +422,6 @@ async function recargar(days) {
     if (request !== loadRequest) return;
     DATA = dataset;
     render();
-    const [view, member] = location.hash.slice(1).split('/');
-    if (view === 'integrante') renderMember(member);
     return true;
   } catch {
     if (request === loadRequest) {
@@ -459,4 +454,4 @@ async function iniciar() {
   }
   document.body.classList.remove('is-loading');
 }
-iniciar();
+document.addEventListener('DOMContentLoaded', iniciar, { once: true });

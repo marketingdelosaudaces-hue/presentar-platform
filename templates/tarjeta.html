@@ -713,6 +713,7 @@ function renderCard(d, links) {
       <input class="form-field" type="text" id="f-empresa" placeholder="Empresa">
       <input class="form-field" type="email" id="f-email" placeholder="Email">
       <input class="form-field" type="tel" id="f-celular" placeholder="Celular">
+      <input class="form-field" id="f-interes" type="text" placeholder="Interés (opcional)" aria-label="Interés (opcional)" maxlength="250">
       <textarea class="form-field" id="f-mensaje" placeholder="Mensaje (opcional)" aria-label="Mensaje (opcional)" maxlength="1500" rows="3"></textarea>
       <button class="form-submit" onclick="submitForm('${d.id}',this)">Enviar mensaje</button>
     </div>` : ''}
@@ -1065,17 +1066,26 @@ async function submitForm(tarjetaId,button) {
   const m = document.getElementById('f-email').value.trim();
   const c = document.getElementById('f-celular').value.trim();
   const message = document.getElementById('f-mensaje').value.trim();
+  const interest = document.getElementById('f-interes').value.trim().replace(/\s+/g, ' ').slice(0, 250);
   if (!n || !m || !document.getElementById('f-email').validity.valid) { showToast('Completá tu nombre y un email válido'); return; }
   if (button) button.disabled=true;
   try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/contactos`, {
+    const form = {tarjeta_id:tarjetaId,nombre:n,empresa:e,email:m,celular:c,estado:'new',origen:'Formulario de tarjeta',notas:message};
+    const insert = data => fetch(SUPABASE_URL + '/rest/v1/contactos', {
       method:'POST',
-      headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json'},
-      body:JSON.stringify({tarjeta_id:tarjetaId,nombre:n,empresa:e,email:m,celular:c,estado:'new',origen:'Formulario de tarjeta',notas:message})
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify(data)
     });
+    let response = await insert(interest ? {...form,interes:interest} : form);
+    if (interest && response.status === 400) {
+      const error = await response.json().catch(() => null);
+      if (['PGRST204','42703'].includes(error?.code) && /\binteres\b/i.test(error.message || '')) {
+        response = await insert({...form,notas:['Interés: '+interest,message].filter(Boolean).join('\n\n')});
+      }
+    }
     if (!response.ok) throw new Error('No se pudo guardar');
     showToast('¡Gracias ' + n + '! Te contactamos pronto.');
-    ['f-nombre','f-empresa','f-email','f-celular','f-mensaje'].forEach(id => document.getElementById(id).value='');
+    ['f-nombre','f-empresa','f-email','f-celular','f-interes','f-mensaje'].forEach(id => document.getElementById(id).value='');
   } catch { showToast('No pudimos enviar tus datos. Volvé a intentar.'); }
   finally { if(button) button.disabled=false; }
 }
