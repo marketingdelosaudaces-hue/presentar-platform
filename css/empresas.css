@@ -236,6 +236,21 @@ body.is-loading .loader{display:grid}
   .client-info small{grid-column:2}
   .client-details{grid-column:1/-1}
 }
+.leads-filters{flex:none;align-items:flex-end}
+.lead-filter{display:grid;gap:5px;font-size:13px;font-weight:700}
+.lead-filter .select{font-weight:400}
+.leads-table th:first-child{width:19%}
+.leads-table th:nth-child(2){width:23%}
+.leads-table th:nth-child(3){width:13%}
+.leads-table th:nth-child(4){width:12%}
+.leads-table th:nth-child(5){width:13%}
+.leads-table th:last-child{width:10%}
+.leads-table .lead-name{display:block;font-size:16px}
+.leads-table .lead-company{display:block;margin-top:3px;color:var(--ink-2);font-size:14px}
+.leads-table .lead-waiting{display:block;margin-top:3px;color:var(--alert);font-size:12px;font-weight:600}
+@container clients-table (max-width: 990px){
+  .leads-table td:nth-child(2){grid-column:1/-1}
+}
 .select{min-height:40px;padding:0 10px;border:1.5px solid #c9cdd8;border-radius:12px;background:#fff;font-size:13px}
 .select.pill{min-height:44px;border-radius:999px;font-size:14px}
 .avatar.round{border-radius:999px}
