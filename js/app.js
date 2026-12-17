@@ -258,7 +258,7 @@ function route() {
   const known = $$('[data-view]').some(section => section.dataset.view === view);
   const target = view === 'vendedor' && !memberById(param) ? 'equipo' : known ? view : 'resumen';
   $$('[data-view]').forEach(s => s.classList.toggle('is-active', s.dataset.view === target));
-  const navKey = { vendedor: 'equipo', leads: 'clientes' }[target] || target;
+  const navKey = target === 'vendedor' ? 'equipo' : target;
   $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   cerrarDetalle();
   if (target === 'vendedor') renderVendedor(param);
