@@ -8,7 +8,7 @@ let SESION = null;
 let DATA = {
   org: { id: null, name: '', initials: '' }, user: { id: null, firstName: '' },
   plan: { name: '', seatsUsed: 0, seatsTotal: null, priceText: '' },
-  periodDays: 30, previousPeriod: null, dailyVisits: [], origin: null,
+  periodDays: 30, previousPeriod: null, dailyVisits: [], origin: null, interacciones: [],
   members: [], leads: [], clients: [], followups: [], agendaAvailable: false, teamContacts: [], savedContacts: [], invoices: []
 };
 
@@ -77,6 +77,7 @@ async function cargar(dias) {
       return { date, visits: visitsByDay.get(date) || 0 };
     }) : [],
     origin: originStats(visitas),
+    interacciones: base.interacciones,
     members,
     leads: base.leads.map(asLead),
     clients: [...base.leads, ...base.contactos].map(asLead),
@@ -151,7 +152,7 @@ function render() {
   if (DATA.members.some(m => m.id === selected)) seller.value = selected;
   const recent = [...DATA.leads].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   $('[data-list="lastLeads"]').innerHTML = recent.map(leadCard).join('') || '<p class="small">Todavía no hay leads.</p>';
-  renderChart(); renderTeam(); renderLeads(); renderContacts(); renderFunnel(t); renderInvoices(); renderDetalle();
+  renderChart(); renderTeam(); renderLeads(); renderContacts(); renderFunnel(t); renderInvoices(); renderDetalle(); renderGerencia();
 }
 
 function renderChart() {
@@ -253,18 +254,22 @@ function renderInvoices() {
 /* ===== Router por hash (#resumen, #equipo, #integrante/lucia, …) ===== */
 let firstRoute = true;
 function route() {
-  const [section, param] = (location.hash.slice(1) || 'resumen').split('/');
+  const [section, param, record] = (location.hash.slice(1) || 'gerencia').split('/');
+  const previous = document.body.dataset.route;
   const view = section === 'integrante' ? 'vendedor' : section;
   const known = $$('[data-view]').some(section => section.dataset.view === view);
-  const target = view === 'vendedor' && !memberById(param) ? 'equipo' : known ? view : 'resumen';
+  const target = view === 'vendedor' && !memberById(param) ? 'equipo' : known ? view : 'gerencia';
+  document.body.dataset.route = target;
   $$('[data-view]').forEach(s => s.classList.toggle('is-active', s.dataset.view === target));
   const navKey = target === 'vendedor' ? 'equipo' : target;
-  $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('[data-nav]').forEach(a => (a.dataset.nav === navKey || (target === 'resumen' && a.closest('.bottom-nav') && a.dataset.nav === 'gerencia')) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   cerrarDetalle();
   if (target === 'vendedor') renderVendedor(param);
+  if (target === 'gerencia' && previous === target) { gRoute(true, param, record); return; }
   const h = $(`[data-view="${target}"] h1`); if (h && !firstRoute) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   firstRoute = false;
   window.scrollTo(0, 0);
+  gRoute(target === 'gerencia', param, record);
 }
 
 /* ===== Eventos ===== */
